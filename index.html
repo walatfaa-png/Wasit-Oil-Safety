@@ -516,8 +516,8 @@
 
     <script>
         /* ==================== ANNUAL SUBSCRIPTION LOCK ==================== */
-        // بدّل هذا الرابط برابط raw لملف license.json المجاني الخاص بك على GitHub
-        const LICENSE_URL = 'https://raw.githubusercontent.com/YOUR_USER/YOUR_REPO/main/license.json';
+        const LICENSE_URL = 'https://raw.githubusercontent.com/walatfaa-png/Wasit-Oil-Safety/main/license.json';
+        const LICENSE_FALLBACK_URL = 'https://raw.githubusercontent.com/walatfaa-png/Wasit-Oil-Safety/main/Wasit%20Oil%20Safety/license.json';
         const SUB_CLOCK_KEY = 'wasit_sub_clock_guard_v1';
 
         function showRemoteLockScreen(message, details = '') {
@@ -549,50 +549,56 @@
 
         async function verifyRemoteSubscription() {
             const label = document.getElementById('sub-expiry-label');
-            try {
-                const res = await fetch(`${LICENSE_URL}?t=${Date.now()}`, { cache: 'no-store' });
-                if (!res.ok) throw new Error('HTTP_' + res.status);
+            const urls = [LICENSE_URL, LICENSE_FALLBACK_URL].filter(Boolean);
 
-                const data = await res.json();
-                const today = new Date().toISOString().split('T')[0];
-                const expires = data.expires || '';
-                const isActive = Boolean(data.active) && /^\d{4}-\d{2}-\d{2}$/.test(expires);
+            for (const url of urls) {
+                try {
+                    const res = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' });
+                    if (!res.ok) continue;
 
-                // حماية بسيطة ضد إرجاع ساعة الجهاز للوراء
-                const prevMax = localStorage.getItem(SUB_CLOCK_KEY) || today;
-                const nextMax = today > prevMax ? today : prevMax;
-                localStorage.setItem(SUB_CLOCK_KEY, nextMax);
+                    const data = await res.json();
+                    const today = new Date().toISOString().split('T')[0];
+                    const expires = data.expires || '';
+                    const isActive = Boolean(data.active) && /^\d{4}-\d{2}-\d{2}$/.test(expires);
 
-                if (today < prevMax) {
-                    if (label) label.textContent = 'متوقف (تلاعب بالتاريخ)';
-                    showRemoteLockScreen(
-                        'تم اكتشاف تغيير في تاريخ الجهاز للخلف. يرجى مراجعة الإدارة.',
-                        `تاريخ الانتهاء: ${expires || 'غير محدد'}`
-                    );
-                    return false;
+                    // حماية بسيطة ضد إرجاع ساعة الجهاز للوراء
+                    const prevMax = localStorage.getItem(SUB_CLOCK_KEY) || today;
+                    const nextMax = today > prevMax ? today : prevMax;
+                    localStorage.setItem(SUB_CLOCK_KEY, nextMax);
+
+                    if (today < prevMax) {
+                        if (label) label.textContent = 'متوقف (تلاعب بالتاريخ)';
+                        showRemoteLockScreen(
+                            'تم اكتشاف تغيير في تاريخ الجهاز للخلف. يرجى مراجعة الإدارة.',
+                            `تاريخ الانتهاء: ${expires || 'غير محدد'}`
+                        );
+                        return false;
+                    }
+
+                    if (!isActive || today > expires) {
+                        if (label) label.textContent = `منتهي (${expires || 'غير محدد'})`;
+                        showRemoteLockScreen(
+                            'انتهى الاشتراك السنوي أو تم إيقاف التفعيل من الإدارة.',
+                            `الحالة: ${data.active ? 'مفعّل' : 'متوقف'} | الانتهاء: ${expires || 'غير محدد'}`
+                        );
+                        return false;
+                    }
+
+                    if (label) label.textContent = `ساري حتى ${expires}`;
+                    document.getElementById('remote-lock-overlay')?.remove();
+                    document.querySelector('main')?.classList.remove('hidden');
+                    return true;
+                } catch (_) {
+                    // جرّب الرابط البديل التالي
                 }
-
-                if (!isActive || today > expires) {
-                    if (label) label.textContent = `منتهي (${expires || 'غير محدد'})`;
-                    showRemoteLockScreen(
-                        'انتهى الاشتراك السنوي أو تم إيقاف التفعيل من الإدارة.',
-                        `الحالة: ${data.active ? 'مفعّل' : 'متوقف'} | الانتهاء: ${expires || 'غير محدد'}`
-                    );
-                    return false;
-                }
-
-                if (label) label.textContent = `ساري حتى ${expires}`;
-                document.getElementById('remote-lock-overlay')?.remove();
-                document.querySelector('main')?.classList.remove('hidden');
-                return true;
-            } catch (err) {
-                if (label) label.textContent = 'تعذر التحقق';
-                showRemoteLockScreen(
-                    'تعذر التحقق من الاشتراك السنوي. يلزم اتصال بالإنترنت لتأكيد التفعيل.',
-                    'تحقق من الاتصال أو من رابط license.json'
-                );
-                return false;
             }
+
+            if (label) label.textContent = 'تعذر التحقق';
+            showRemoteLockScreen(
+                'تعذر التحقق من الاشتراك السنوي. يلزم اتصال بالإنترنت لتأكيد التفعيل.',
+                'تحقق من الاتصال أو من مسار license.json في GitHub'
+            );
+            return false;
         }
 
         /* ==================== STORAGE & QR CDN FALLBACK ==================== */
