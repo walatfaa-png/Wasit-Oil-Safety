@@ -251,11 +251,16 @@
                 <span class="text-xs text-gray-500 font-semibold">عدد المحطات المعروضة: <strong id="visible-stations-count" class="text-oil-green">0</strong></span>
             </div>
 
+            <div id="qr-scan-banner" class="hidden bg-oil-light border border-oil-green/40 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                <span id="qr-scan-banner-text" class="font-bold text-oil-dark"></span>
+                <button type="button" onclick="clearScannedStationFilter()" class="px-3 py-1 bg-white text-oil-green border border-oil-green/30 rounded-lg font-bold hover:bg-oil-green hover:text-white transition">عرض كل المحطات</button>
+            </div>
+
             <div id="stations-container" class="space-y-3"></div>
 
             <div id="table-empty" class="hidden bg-white rounded-2xl py-12 text-center text-gray-500 border border-gray-100">
                 <i class="fa-solid fa-magnifying-glass text-4xl text-gray-300 mb-3"></i>
-                <p class="font-bold">لا توجد محطات أو سجلات مطابقة للبحث أو التصفية الحالية.</p>
+                <p id="table-empty-text" class="font-bold">لا توجد محطات أو سجلات مطابقة للبحث أو التصفية الحالية.</p>
             </div>
         </section>
     </main>
@@ -613,6 +618,9 @@
 
         let qrLoadPromise = null;
         let activeQRRecordId = null;
+        let activeScannedCode = null;
+        let activeScannedStation = null;
+        let scannedNotFound = false;
 
         function loadQRScriptFallback(forceRetry = false) {
             if (typeof QRCode !== 'undefined') return Promise.resolve(true);
@@ -735,9 +743,12 @@
             const select = document.getElementById('filter-station');
             const prev = select.value;
             const stations = [...new Set(records.map(r => r.station))];
-            select.innerHTML = `<option value="all">جميع المحطات (${stations.length})</option>` +
-                stations.map(s => `<option value="${s}">${s}</option>`).join('');
-            if (stations.includes(prev)) select.value = prev;
+            const options = stations.map(s => `<option value="${s}">${s}</option>`);
+            if (activeScannedStation && !stations.includes(activeScannedStation)) {
+                options.unshift(`<option value="${activeScannedStation}">${activeScannedStation}</option>`);
+            }
+            select.innerHTML = `<option value="all">جميع المحطات (${stations.length})</option>` + options.join('');
+            if (stations.includes(prev) || prev === activeScannedStation) select.value = prev;
         }
 
         function setStatusFilter(status) {
@@ -774,31 +785,38 @@
 
             const q = document.getElementById('search-input').value.trim().toLowerCase();
             const stationFilter = document.getElementById('filter-station').value;
-            const isSearching = q.length > 0 || currentStatusFilter !== 'all';
+            const isSearching = q.length > 0 || currentStatusFilter !== 'all' || Boolean(activeScannedCode);
 
             const grouped = new Map();
-            records.forEach(r => {
-                const st = getStatusInfo(r);
-                const matchesQuery = !q ||
-                    r.station.toLowerCase().includes(q) ||
-                    r.code.toLowerCase().includes(q) ||
-                    r.type.toLowerCase().includes(q) ||
-                    r.inspectors.toLowerCase().includes(q);
-                const matchesStation = stationFilter === 'all' || r.station === stationFilter;
-                const matchesStatus = currentStatusFilter === 'all' || st.key === currentStatusFilter;
+            if (!scannedNotFound) {
+                records.forEach(r => {
+                    const st = getStatusInfo(r);
+                    const matchesScannedCode = !activeScannedCode || (r.code || '').trim().toUpperCase() === activeScannedCode;
+                    const matchesQuery = !q ||
+                        r.station.toLowerCase().includes(q) ||
+                        r.code.toLowerCase().includes(q) ||
+                        r.type.toLowerCase().includes(q) ||
+                        r.inspectors.toLowerCase().includes(q);
+                    const matchesStation = stationFilter === 'all' || r.station === stationFilter;
+                    const matchesStatus = currentStatusFilter === 'all' || st.key === currentStatusFilter;
 
-                if (matchesQuery && matchesStation && matchesStatus) {
-                    if (!grouped.has(r.station)) grouped.set(r.station, { code: r.code, items: [] });
-                    grouped.get(r.station).items.push({ ...r, statusInfo: st });
-                }
-            });
+                    if (matchesScannedCode && matchesQuery && matchesStation && matchesStatus) {
+                        if (!grouped.has(r.station)) grouped.set(r.station, { code: r.code, items: [] });
+                        grouped.get(r.station).items.push({ ...r, statusInfo: st });
+                    }
+                });
+            }
 
             const container = document.getElementById('stations-container');
             const emptyEl = document.getElementById('table-empty');
+            const emptyText = document.getElementById('table-empty-text');
             document.getElementById('visible-stations-count').textContent = grouped.size;
 
             if (grouped.size === 0) {
                 container.innerHTML = '';
+                emptyText.textContent = scannedNotFound
+                    ? `لم يتم العثور على محطة بالكود (${activeScannedCode}) في السجلات.`
+                    : 'لا توجد محطات أو سجلات مطابقة للبحث أو التصفية الحالية.';
                 emptyEl.classList.remove('hidden');
                 return;
             }
@@ -1194,16 +1212,65 @@
             document.getElementById(id).classList.add('hidden');
         }
 
-        function applyScannedStationFilter() {
-            const params = new URLSearchParams(location.search);
-            const scannedStation = params.get('station');
-            if (!scannedStation) return;
+        function clearScannedStationFilter() {
+            activeScannedCode = null;
+            activeScannedStation = null;
+            scannedNotFound = false;
 
             const searchInput = document.getElementById('search-input');
-            if (searchInput) {
-                searchInput.value = scannedStation;
+            const stationSelect = document.getElementById('filter-station');
+            const banner = document.getElementById('qr-scan-banner');
+
+            if (searchInput) searchInput.value = '';
+            if (stationSelect) stationSelect.value = 'all';
+            if (banner) banner.classList.add('hidden');
+
+            const cleanUrl = `${location.origin}${location.pathname}`;
+            window.history.replaceState({}, '', cleanUrl);
+
+            expandedStations.clear();
+            renderStations();
+        }
+
+        function applyScannedStationFilter() {
+            const rawCode = (new URLSearchParams(location.search).get('station') || '').trim().toUpperCase();
+            if (!rawCode) {
+                activeScannedCode = null;
+                activeScannedStation = null;
+                scannedNotFound = false;
+                document.getElementById('qr-scan-banner')?.classList.add('hidden');
+                return;
+            }
+
+            activeScannedCode = rawCode;
+            const match = records.find(r => (r.code || '').trim().toUpperCase() === rawCode) || null;
+            activeScannedStation = match ? match.station : null;
+            scannedNotFound = !match;
+
+            const searchInput = document.getElementById('search-input');
+            const stationSelect = document.getElementById('filter-station');
+            const banner = document.getElementById('qr-scan-banner');
+            const bannerText = document.getElementById('qr-scan-banner-text');
+
+            expandedStations.clear();
+
+            if (match) {
+                if (searchInput) searchInput.value = rawCode;
+                populateStationFilter();
+                if (stationSelect) stationSelect.value = match.station;
+                expandedStations.add(match.station);
+                if (banner && bannerText) {
+                    bannerText.textContent = `عرض مقتصر على المحطة الممسوحة: ${match.station} (${rawCode})`;
+                    banner.classList.remove('hidden');
+                }
                 renderStations();
-                toggleAllStations(true);
+                setTimeout(() => openQRModal(match.id), 250);
+            } else {
+                if (banner && bannerText) {
+                    bannerText.textContent = `الكود الممسوح (${rawCode}) غير موجود ضمن السجلات الحالية.`;
+                    banner.classList.remove('hidden');
+                }
+                renderStations();
             }
         }
 
