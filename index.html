@@ -493,11 +493,12 @@
             <div id="printable-qr-area" class="metallic-tag rounded-2xl p-5 text-center space-y-3">
                 <p class="text-[11px] font-extrabold text-oil-green">وزارة النفط — شركة توزيع المنتجات النفطية / فرع واسط</p>
                 <p class="text-xs font-bold text-gray-700" id="qr-station-name"></p>
-                <div id="qr-code-box" class="flex flex-col items-center justify-center min-h-[156px] py-2"></div>
+                <div id="qr-code-box" class="flex flex-col items-center justify-center min-h-[196px] py-2"></div>
                 <div class="text-xs space-y-1 text-gray-700">
                     <p>الكود: <strong id="qr-code-text" class="font-mono text-oil-green"></strong></p>
                     <p>النوع: <strong id="qr-type-text"></strong> | العدد: <strong id="qr-qty-text"></strong></p>
                     <p>الفحص القادم: <strong id="qr-next-text"></strong></p>
+                    <p id="qr-link-preview" class="text-[10px] font-mono text-gray-500 break-all pt-1"></p>
                 </div>
             </div>
 
@@ -561,7 +562,6 @@
                     const expires = data.expires || '';
                     const isActive = Boolean(data.active) && /^\d{4}-\d{2}-\d{2}$/.test(expires);
 
-                    // حماية بسيطة ضد إرجاع ساعة الجهاز للوراء
                     const prevMax = localStorage.getItem(SUB_CLOCK_KEY) || today;
                     const nextMax = today > prevMax ? today : prevMax;
                     localStorage.setItem(SUB_CLOCK_KEY, nextMax);
@@ -1069,17 +1069,25 @@
         }
 
         /* QR & PRINT */
+        function buildStationQRUrl(item, nextDate) {
+            const base = `${location.origin}${location.pathname}`;
+            return `${base}?station=${encodeURIComponent(item.code)}&next=${encodeURIComponent(nextDate)}`;
+        }
+
         async function openQRModal(id, forceRetry = false) {
             const item = records.find(r => r.id === id);
             if (!item) return;
             activeQRRecordId = id;
 
             const nextDate = addMonths(item.lastDate, 3);
+            const qrPayload = buildStationQRUrl(item, nextDate);
+
             document.getElementById('qr-station-name').textContent = item.station;
             document.getElementById('qr-code-text').textContent = item.code;
             document.getElementById('qr-type-text').textContent = `${item.type} (${item.size})`;
             document.getElementById('qr-qty-text').textContent = item.qty;
             document.getElementById('qr-next-text').textContent = nextDate;
+            document.getElementById('qr-link-preview').textContent = qrPayload;
 
             const box = document.getElementById('qr-code-box');
             box.innerHTML = `
@@ -1100,8 +1108,8 @@
                         <p class="font-extrabold text-red-700">
                             <i class="fa-solid fa-wifi ml-1"></i>تعذر تحميل مكتبة QR (انقطاع الإنترنت أو حجب المصادر)
                         </p>
-                        <p class="text-gray-700 font-mono text-[11px] bg-white border rounded px-2 py-1">
-                            ${item.code} | NEXT:${nextDate}
+                        <p class="text-gray-700 font-mono text-[10px] bg-white border rounded px-2 py-1 break-all">
+                            ${qrPayload}
                         </p>
                         <button type="button" onclick="openQRModal('${item.id}', true)" class="px-3 py-1.5 bg-oil-green text-white rounded-lg font-bold text-[11px] hover:bg-oil-dark">
                             <i class="fa-solid fa-rotate-right ml-1"></i>إعادة محاولة التحميل
@@ -1113,9 +1121,9 @@
 
             try {
                 new QRCode(box, {
-                    text: `${item.code}|NEXT:${nextDate}`,
-                    width: 140,
-                    height: 140,
+                    text: qrPayload,
+                    width: 180,
+                    height: 180,
                     correctLevel: QRCode.CorrectLevel.M
                 });
             } catch (err) {
@@ -1186,11 +1194,25 @@
             document.getElementById(id).classList.add('hidden');
         }
 
+        function applyScannedStationFilter() {
+            const params = new URLSearchParams(location.search);
+            const scannedStation = params.get('station');
+            if (!scannedStation) return;
+
+            const searchInput = document.getElementById('search-input');
+            if (searchInput) {
+                searchInput.value = scannedStation;
+                renderStations();
+                toggleAllStations(true);
+            }
+        }
+
         async function bootApp(forceRetry = false) {
             const ok = await verifyRemoteSubscription();
             if (!ok) return;
             loadQRScriptFallback(forceRetry);
             renderStations();
+            applyScannedStationFilter();
         }
 
         bootApp();
