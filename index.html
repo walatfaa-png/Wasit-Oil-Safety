@@ -527,6 +527,7 @@
         /* ==================== ANNUAL SUBSCRIPTION LOCK ==================== */
         const LICENSE_URL = 'https://raw.githubusercontent.com/walatfaa-png/Wasit-Oil-Safety/main/license.json';
         const LICENSE_FALLBACK_URL = 'https://raw.githubusercontent.com/walatfaa-png/Wasit-Oil-Safety/main/Wasit%20Oil%20Safety/license.json';
+        const OFFICIAL_BASE_URL = 'https://walatfaa-png.github.io/Wasit-Oil-Safety/';
         const SUB_CLOCK_KEY = 'wasit_sub_clock_guard_v1';
         const DEPT_PIN = '2026';
 
@@ -1079,7 +1080,9 @@
 
         /* QR & PRINT */
         function buildStationQRUrl(item) {
-            const base = `${location.origin}${location.pathname}`;
+            const isHttp = location.protocol === 'https:' || location.protocol === 'http:';
+            const isGithubHost = isHttp && location.hostname.endsWith('github.io');
+            const base = isGithubHost ? `${location.origin}${location.pathname}` : OFFICIAL_BASE_URL;
             return `${base}?station=${encodeURIComponent(item.code)}`;
         }
 
@@ -1291,7 +1294,7 @@
                 alert('رمز الدخول غير صحيح.');
                 return;
             }
-            window.history.replaceState({}, '', `${location.origin}${location.pathname}`);
+            window.history.replaceState({}, '', OFFICIAL_BASE_URL);
             document.body.classList.remove('qr-locked-mode');
             document.getElementById('qr-single-station-view')?.classList.add('hidden');
             [...document.querySelectorAll('main > section')].forEach(s => {
