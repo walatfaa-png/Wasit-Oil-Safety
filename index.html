@@ -1670,13 +1670,6 @@
             document.getElementById('qri-pin-error').classList.add('hidden');
             document.getElementById('qri-pin-box').classList.add('hidden');
 
-            if (qriPinMode === 'full_system') {
-                closeModal('qr-inspect-modal');
-                document.getElementById('section-modal')?.classList.add('hidden');
-                document.getElementById('foam-modal')?.classList.add('hidden');
-                clearScannedStationFilter();
-                return;
-            }
             unlockQRAdminEdit();
         }
 
