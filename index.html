@@ -765,7 +765,7 @@
                 <div id="qri-pin-box" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
                     <label id="qri-pin-label" class="block text-xs font-bold text-amber-900">أدخل رمز الإدارة للتعديل (الافتراضي: 2026)</label>
                     <div class="flex gap-2">
-                        <input type="password" id="qri-pin-input" inputmode="numeric" placeholder="••••" class="flex-1 px-3 py-2 border border-amber-300 rounded-lg text-sm font-mono bg-white focus:ring-2 focus:ring-oil-green focus:outline-none">
+                        <input type="password" id="qri-pin-input" inputmode="numeric" placeholder="••••" onkeydown="if(event.key==='Enter'){event.preventDefault();verifyQRAdminPin();}" class="flex-1 px-3 py-2 border border-amber-300 rounded-lg text-sm font-mono bg-white focus:ring-2 focus:ring-oil-green focus:outline-none">
                         <button type="button" onclick="verifyQRAdminPin()" class="px-4 py-2 bg-oil-green text-white rounded-lg text-xs font-bold hover:bg-oil-dark">فتح</button>
                     </div>
                     <p id="qri-pin-error" class="hidden text-xs font-bold text-red-600">الرمز غير صحيح</p>
@@ -1682,6 +1682,8 @@
 
             if (qriPinMode === 'full_system') {
                 closeModal('qr-inspect-modal');
+                document.getElementById('section-modal')?.classList.add('hidden');
+                document.getElementById('foam-modal')?.classList.add('hidden');
                 clearScannedStationFilter();
                 return;
             }
