@@ -816,7 +816,7 @@
                 </form>
 
                 <div class="flex justify-between items-center pt-2 border-t border-gray-100">
-                    <button type="button" onclick="requestFullSystemUnlock()" class="text-xs font-bold text-oil-green hover:underline flex items-center gap-1"><i class="fa-solid fa-lock text-[11px]"></i><span>عرض المنظومة كاملة</span></button>
+                    <span></span>
                     <button type="button" onclick="closeModal('qr-inspect-modal')" class="px-4 py-1.5 bg-gray-100 rounded-lg text-xs font-bold text-gray-700">إغلاق</button>
                 </div>
             </div>
@@ -1611,7 +1611,7 @@
             activeQRTarget = target;
             qriPinMode = 'edit';
             document.getElementById('qri-pin-label').textContent = 'أدخل رمز الإدارة للتعديل (الافتراضي: 2026)';
-            document.getElementById('qri-pin-box').classList.add('hidden');
+            document.getElementById('qri-pin-box').classList.remove('hidden');
             document.getElementById('qri-edit-form').classList.add('hidden');
             document.getElementById('qri-pin-input').value = '';
             document.getElementById('qri-pin-error').classList.add('hidden');
@@ -1657,16 +1657,6 @@
             document.getElementById('qri-pin-error').classList.add('hidden');
             const box = document.getElementById('qri-pin-box');
             box.classList.remove('hidden');
-            setTimeout(() => document.getElementById('qri-pin-input').focus(), 80);
-        }
-
-        function requestFullSystemUnlock() {
-            qriPinMode = 'full_system';
-            document.getElementById('qri-edit-form').classList.add('hidden');
-            document.getElementById('qri-pin-label').textContent = 'أدخل رمز الإدارة لعرض المنظومة كاملة (الافتراضي: 2026)';
-            document.getElementById('qri-pin-error').classList.add('hidden');
-            document.getElementById('qri-pin-input').value = '';
-            document.getElementById('qri-pin-box').classList.remove('hidden');
             setTimeout(() => document.getElementById('qri-pin-input').focus(), 80);
         }
 
@@ -1737,6 +1727,11 @@
 
         function quickRenewInspection() {
             if (!activeQRTarget) return;
+            const editFormVisible = !document.getElementById('qri-edit-form').classList.contains('hidden');
+            if (!editFormVisible) {
+                toggleQRAdminPinBox();
+                return;
+            }
             const today = new Date().toISOString().split('T')[0];
             if (activeQRTarget.kind === 'ext') {
                 records = records.map(r => r.id === activeQRTarget.id ? { ...r, lastDate: today, manualStatus: 'ok' } : r);
@@ -1853,6 +1848,12 @@
 
         function closeModal(id) {
             if (id === 'qr-modal') activeQRRecordId = null;
+            if (id === 'qr-inspect-modal') {
+                document.getElementById('qri-edit-form')?.classList.add('hidden');
+                document.getElementById('qri-pin-box')?.classList.add('hidden');
+                const pinInp = document.getElementById('qri-pin-input');
+                if (pinInp) pinInp.value = '';
+            }
             document.getElementById(id).classList.add('hidden');
         }
 
