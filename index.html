@@ -135,7 +135,7 @@
         </div>
     </header>
 
-    <!-- MAIN CONTENT -->
+    <!-- MAIN CONTENT (مخفي افتراضياً حتى نجاح التحقق السنوي) -->
     <main class="hidden flex-grow max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5 no-print">
 
         <!-- 1. KPI CARD -->
@@ -211,6 +211,7 @@
 
         <!-- 2B. THREE INDEPENDENT SECTION BANNERS -->
         <section class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <!-- المحطات الحكومية -->
             <div onclick="openSectionModal('gov')" class="cursor-pointer group bg-gradient-to-l from-[#073f28] via-[#0b5d3b] to-[#0f3d5e] text-white rounded-2xl shadow-md border-2 border-oil-gold/80 hover:border-oil-gold transition-all p-4 flex flex-col justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <div class="w-12 h-12 rounded-xl bg-white/15 border-2 border-oil-gold flex items-center justify-center text-xl text-oil-gold shrink-0 group-hover:scale-105 transition">
@@ -230,6 +231,7 @@
                 </div>
             </div>
 
+            <!-- المحطات المشيدة -->
             <div onclick="openSectionModal('constructed')" class="cursor-pointer group bg-gradient-to-l from-[#073f28] via-[#0b5d3b] to-[#0f3d5e] text-white rounded-2xl shadow-md border-2 border-oil-gold/80 hover:border-oil-gold transition-all p-4 flex flex-col justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <div class="w-12 h-12 rounded-xl bg-white/15 border-2 border-oil-gold flex items-center justify-center text-xl text-oil-gold shrink-0 group-hover:scale-105 transition">
@@ -249,6 +251,7 @@
                 </div>
             </div>
 
+            <!-- ساحات الغاز -->
             <div onclick="openSectionModal('gas')" class="cursor-pointer group bg-gradient-to-l from-[#073f28] via-[#0b5d3b] to-[#0f3d5e] text-white rounded-2xl shadow-md border-2 border-oil-gold/80 hover:border-oil-gold transition-all p-4 flex flex-col justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <div class="w-12 h-12 rounded-xl bg-white/15 border-2 border-oil-gold flex items-center justify-center text-xl text-oil-gold shrink-0 group-hover:scale-105 transition">
@@ -361,11 +364,11 @@
             <form id="brand-edit-step" onsubmit="saveBrandSettings(event)" class="hidden p-5 space-y-3">
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">اسم القسم / الشعبة</label>
-                    <input type="text" id="brand-title-input" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                    <input type="text" id="brand-title-input" required placeholder="مثال: قسم السلامة / المركز" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">الفرع / الوصف الرسمي</label>
-                    <input type="text" id="brand-sub-input" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                    <input type="text" id="brand-sub-input" required placeholder="مثال: شركة توزيع المنتجات النفطية / فرع واسط" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">تغيير رمز القفل (اختياري)</label>
@@ -382,7 +385,7 @@
         </div>
     </div>
 
-    <!-- MODAL: INDEPENDENT SECTIONS -->
+    <!-- MODAL: INDEPENDENT SECTIONS (GOV / CONSTRUCTED / GAS) -->
     <div id="section-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-2 sm:p-4 no-print">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden fade-in">
             <div class="bg-gradient-to-l from-[#073f28] to-[#0f3d5e] text-white px-5 py-4 flex flex-wrap justify-between items-center gap-3 shrink-0">
@@ -449,13 +452,13 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">الكود *</label>
-                        <input type="text" id="sec-code" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono uppercase focus:ring-2 focus:ring-oil-green focus:outline-none">
+                        <input type="text" id="sec-code" required placeholder="مثال: GAS-01" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono uppercase focus:ring-2 focus:ring-oil-green focus:outline-none">
                     </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">النوع / السعة *</label>
-                        <input type="text" id="sec-type" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                        <input type="text" id="sec-type" required placeholder="مثال: منظومة رغوية + مطافئ" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">العدد *</label>
@@ -477,7 +480,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">الكادر الفاحص *</label>
-                    <input type="text" id="sec-inspectors" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                    <input type="text" id="sec-inspectors" required placeholder="حيدر جميل نجم" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
                 </div>
                 <div class="flex justify-end gap-2 pt-3 border-t border-gray-100">
                     <button type="button" onclick="closeModal('section-form-modal')" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-lg text-sm">إلغاء</button>
@@ -504,11 +507,11 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">اسم المحطة / الموقع *</label>
-                        <input type="text" id="rec-station" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                        <input type="text" id="rec-station" required placeholder="مثال: محطة الكوت الجديدة الحكومية" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">كود المحطة (للباركود) *</label>
-                        <input type="text" id="rec-code" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono uppercase focus:ring-2 focus:ring-oil-green focus:outline-none">
+                        <input type="text" id="rec-code" required placeholder="مثال: WST-01" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono uppercase focus:ring-2 focus:ring-oil-green focus:outline-none">
                     </div>
                 </div>
 
@@ -524,7 +527,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">الحجم *</label>
-                        <input type="text" id="rec-size" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                        <input type="text" id="rec-size" required placeholder="مثال: 6 كغم" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">العدد *</label>
@@ -553,7 +556,7 @@
 
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">أسماء الكادر الفاحص *</label>
-                    <input type="text" id="rec-inspectors" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                    <input type="text" id="rec-inspectors" required placeholder="حيدر جميل نجم، وليد عبد الحسين" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
                 </div>
 
                 <div class="flex justify-end gap-2 pt-3 border-t border-gray-100">
@@ -651,23 +654,23 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">كود المنظومة *</label>
-                        <input type="text" id="foam-code" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono uppercase focus:ring-2 focus:ring-oil-green focus:outline-none">
+                        <input type="text" id="foam-code" required placeholder="مثال: FM-G05" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono uppercase focus:ring-2 focus:ring-oil-green focus:outline-none">
                     </div>
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">اسم المحطة *</label>
-                    <input type="text" id="foam-station" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                    <input type="text" id="foam-station" required placeholder="مثال: محطة الكوت الجديدة الحكومية" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">سعة خزان الرغوة *</label>
-                        <input type="text" id="foam-capacity" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                        <input type="text" id="foam-capacity" required placeholder="مثال: 1000 لتر" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">حالة المضخة والشبكة *</label>
-                        <input type="text" id="foam-pump" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                        <input type="text" id="foam-pump" required placeholder="مثال: عاملة وممتازة" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
                     </div>
                 </div>
 
@@ -687,7 +690,7 @@
 
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">أسماء الكادر الفاحص *</label>
-                    <input type="text" id="foam-inspectors" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                    <input type="text" id="foam-inspectors" required placeholder="حيدر جميل نجم، وليد عبد الحسين" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
                 </div>
 
                 <div class="flex justify-end gap-2 pt-3 border-t border-gray-100">
@@ -760,10 +763,10 @@
                 </div>
 
                 <div id="qri-pin-box" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
-                    <label class="block text-xs font-bold text-amber-900">أدخل رمز الإدارة للتعديل (الافتراضي: 2026)</label>
+                    <label id="qri-pin-label" class="block text-xs font-bold text-amber-900">أدخل رمز الإدارة للتعديل (الافتراضي: 2026)</label>
                     <div class="flex gap-2">
                         <input type="password" id="qri-pin-input" inputmode="numeric" placeholder="••••" class="flex-1 px-3 py-2 border border-amber-300 rounded-lg text-sm font-mono bg-white focus:ring-2 focus:ring-oil-green focus:outline-none">
-                        <button type="button" onclick="unlockQRAdminEdit()" class="px-4 py-2 bg-oil-green text-white rounded-lg text-xs font-bold hover:bg-oil-dark">فتح</button>
+                        <button type="button" onclick="verifyQRAdminPin()" class="px-4 py-2 bg-oil-green text-white rounded-lg text-xs font-bold hover:bg-oil-dark">فتح</button>
                     </div>
                     <p id="qri-pin-error" class="hidden text-xs font-bold text-red-600">الرمز غير صحيح</p>
                 </div>
@@ -813,7 +816,7 @@
                 </form>
 
                 <div class="flex justify-between items-center pt-2 border-t border-gray-100">
-                    <button type="button" onclick="closeModal('qr-inspect-modal'); clearScannedStationFilter();" class="text-xs font-bold text-oil-green hover:underline">عرض المنظومة كاملة</button>
+                    <button type="button" onclick="requestFullSystemUnlock()" class="text-xs font-bold text-oil-green hover:underline flex items-center gap-1"><i class="fa-solid fa-lock text-[11px]"></i><span>عرض المنظومة كاملة</span></button>
                     <button type="button" onclick="closeModal('qr-inspect-modal')" class="px-4 py-1.5 bg-gray-100 rounded-lg text-xs font-bold text-gray-700">إغلاق</button>
                 </div>
             </div>
@@ -825,7 +828,7 @@
     <div id="printable-foam-area" class="hidden"></div>
 
     <script>
-        /* ==================== PUBLIC URL FOR QR ==================== */
+        /* ==================== PUBLIC URL FOR QR (FIXES content://) ==================== */
         const PUBLIC_APP_URL = 'https://walatfaa-png.github.io/Wasit-Oil-Safety/';
 
         function buildQRTargetUrl(code, nextDate, sectionType = 'ext') {
@@ -887,13 +890,19 @@
 
                     if (today < prevMax) {
                         if (label) label.textContent = 'متوقف (تلاعب بالتاريخ)';
-                        showRemoteLockScreen('تم اكتشاف تغيير في تاريخ الجهاز للخلف. يرجى مراجعة الإدارة.', `تاريخ الانتهاء: ${expires || 'غير محدد'}`);
+                        showRemoteLockScreen(
+                            'تم اكتشاف تغيير في تاريخ الجهاز للخلف. يرجى مراجعة الإدارة.',
+                            `تاريخ الانتهاء: ${expires || 'غير محدد'}`
+                        );
                         return false;
                     }
 
                     if (!isActive || today > expires) {
                         if (label) label.textContent = `منتهي (${expires || 'غير محدد'})`;
-                        showRemoteLockScreen('انتهى الاشتراك السنوي أو تم إيقاف التفعيل من الإدارة.', `الحالة: ${data.active ? 'مفعّل' : 'متوقف'} | الانتهاء: ${expires || 'غير محدد'}`);
+                        showRemoteLockScreen(
+                            'انتهى الاشتراك السنوي أو تم إيقاف التفعيل من الإدارة.',
+                            `الحالة: ${data.active ? 'مفعّل' : 'متوقف'} | الانتهاء: ${expires || 'غير محدد'}`
+                        );
                         return false;
                     }
 
@@ -905,7 +914,10 @@
             }
 
             if (label) label.textContent = 'تعذر التحقق';
-            showRemoteLockScreen('تعذر التحقق من الاشتراك السنوي. يلزم اتصال بالإنترنت لتأكيد التفعيل.', 'تحقق من الاتصال أو من مسار license.json في GitHub');
+            showRemoteLockScreen(
+                'تعذر التحقق من الاشتراك السنوي. يلزم اتصال بالإنترنت لتأكيد التفعيل.',
+                'تحقق من الاتصال أو من مسار license.json في GitHub'
+            );
             return false;
         }
 
@@ -1229,7 +1241,7 @@
 
                 return `
                     <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-                        <button type="button" onclick="toggleStation('${stationName.replace(/'/g, "\\'")}')" class="w-full px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 text-right hover:bg-gray-50 transition">
+                        <button type="button" onclick="toggleStation('${stationName.replace(/'/g, "\'")}')" class="w-full px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 text-right hover:bg-gray-50 transition">
                             <div class="flex items-center gap-3 min-w-0">
                                 <span class="w-8 h-8 rounded-lg bg-oil-light text-oil-green font-extrabold text-xs flex items-center justify-center shrink-0">${idx}</span>
                                 <div class="min-w-0">
@@ -1592,10 +1604,13 @@
         }
 
         /* ==================== QR QUICK INSPECT & ADMIN EDIT ==================== */
-        let activeQRTarget = null;
+        let activeQRTarget = null; // { kind: 'ext'|'foam'|'section', secKey?: string, id: string }
+        let qriPinMode = 'edit'; // 'edit' | 'full_system'
 
         function openQRInspectModal(target) {
             activeQRTarget = target;
+            qriPinMode = 'edit';
+            document.getElementById('qri-pin-label').textContent = 'أدخل رمز الإدارة للتعديل (الافتراضي: 2026)';
             document.getElementById('qri-pin-box').classList.add('hidden');
             document.getElementById('qri-edit-form').classList.add('hidden');
             document.getElementById('qri-pin-input').value = '';
@@ -1637,14 +1652,25 @@
         }
 
         function toggleQRAdminPinBox() {
+            qriPinMode = 'edit';
+            document.getElementById('qri-pin-label').textContent = 'أدخل رمز الإدارة للتعديل (الافتراضي: 2026)';
+            document.getElementById('qri-pin-error').classList.add('hidden');
             const box = document.getElementById('qri-pin-box');
-            box.classList.toggle('hidden');
-            if (!box.classList.contains('hidden')) {
-                setTimeout(() => document.getElementById('qri-pin-input').focus(), 80);
-            }
+            box.classList.remove('hidden');
+            setTimeout(() => document.getElementById('qri-pin-input').focus(), 80);
         }
 
-        function unlockQRAdminEdit() {
+        function requestFullSystemUnlock() {
+            qriPinMode = 'full_system';
+            document.getElementById('qri-edit-form').classList.add('hidden');
+            document.getElementById('qri-pin-label').textContent = 'أدخل رمز الإدارة لعرض المنظومة كاملة (الافتراضي: 2026)';
+            document.getElementById('qri-pin-error').classList.add('hidden');
+            document.getElementById('qri-pin-input').value = '';
+            document.getElementById('qri-pin-box').classList.remove('hidden');
+            setTimeout(() => document.getElementById('qri-pin-input').focus(), 80);
+        }
+
+        function verifyQRAdminPin() {
             const expected = localStorage.getItem(BRAND_PIN_KEY) || '2026';
             const entered = document.getElementById('qri-pin-input').value.trim();
             if (entered !== expected) {
@@ -1652,6 +1678,17 @@
                 return;
             }
             document.getElementById('qri-pin-error').classList.add('hidden');
+            document.getElementById('qri-pin-box').classList.add('hidden');
+
+            if (qriPinMode === 'full_system') {
+                closeModal('qr-inspect-modal');
+                clearScannedStationFilter();
+                return;
+            }
+            unlockQRAdminEdit();
+        }
+
+        function unlockQRAdminEdit() {
             if (!activeQRTarget) return;
 
             let item = null;
