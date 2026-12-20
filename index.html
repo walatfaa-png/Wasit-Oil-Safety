@@ -823,14 +823,46 @@
     <div id="printable-foam-area" class="hidden"></div>
 
     <script>
-        /* ==================== PUBLIC URL FOR QR (FIXES content://) ==================== */
+        /* ==================== PUBLIC URL & STATION-ONLY QR PAYLOAD ==================== */
         const PUBLIC_APP_URL = 'https://walatfaa-png.github.io/Wasit-Oil-Safety/';
 
-        function buildQRTargetUrl(code, nextDate, sectionType = 'ext') {
+        function encodeStationData(payloadObj) {
+            const json = JSON.stringify(payloadObj);
+            const bytes = new TextEncoder().encode(json);
+            let bin = '';
+            bytes.forEach(b => { bin += String.fromCharCode(b); });
+            return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function decodeStationData(encoded) {
+            if (!encoded) return null;
+            try {
+                let b64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+                while (b64.length % 4) b64 += '=';
+                const bin = atob(b64);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                return JSON.parse(new TextDecoder().decode(bytes));
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function buildQRTargetUrl(code, nextDate, sectionType = 'ext', extra = {}) {
             const isHttp = location.protocol === 'https:' || location.protocol === 'http:';
             const base = isHttp ? `${location.origin}${location.pathname}` : PUBLIC_APP_URL;
             const sep = base.includes('?') ? '&' : '?';
-            return `${base}${sep}station=${encodeURIComponent(code)}&sec=${encodeURIComponent(sectionType)}&next=${encodeURIComponent(nextDate)}`;
+            const packed = encodeStationData({
+                n: extra.name || '',
+                c: code,
+                t: extra.type || '',
+                q: extra.qty || 1,
+                l: extra.lastDate || '',
+                s: extra.manualStatus || 'ok',
+                i: extra.inspectors || '',
+                sec: sectionType
+            });
+            return `${base}${sep}station=${encodeURIComponent(code)}&sec=${encodeURIComponent(sectionType)}&next=${encodeURIComponent(nextDate)}&d=${encodeURIComponent(packed)}`;
         }
 
         /* ==================== ANNUAL SUBSCRIPTION LOCK ==================== */
@@ -885,34 +917,31 @@
 
                     if (today < prevMax) {
                         if (label) label.textContent = 'متوقف (تلاعب بالتاريخ)';
-                        showRemoteLockScreen(
-                            'تم اكتشاف تغيير في تاريخ الجهاز للخلف. يرجى مراجعة الإدارة.',
-                            `تاريخ الانتهاء: ${expires || 'غير محدد'}`
-                        );
+                        if (!qrStationOnlyMode) {
+                            showRemoteLockScreen('تم اكتشاف تغيير في تاريخ الجهاز للخلف. يرجى مراجعة الإدارة.', `تاريخ الانتهاء: ${expires || 'غير محدد'}`);
+                        }
                         return false;
                     }
 
                     if (!isActive || today > expires) {
                         if (label) label.textContent = `منتهي (${expires || 'غير محدد'})`;
-                        showRemoteLockScreen(
-                            'انتهى الاشتراك السنوي أو تم إيقاف التفعيل من الإدارة.',
-                            `الحالة: ${data.active ? 'مفعّل' : 'متوقف'} | الانتهاء: ${expires || 'غير محدد'}`
-                        );
+                        if (!qrStationOnlyMode) {
+                            showRemoteLockScreen('انتهى الاشتراك السنوي أو تم إيقاف التفعيل من الإدارة.', `الحالة: ${data.active ? 'مفعّل' : 'متوقف'} | الانتهاء: ${expires || 'غير محدد'}`);
+                        }
                         return false;
                     }
 
                     if (label) label.textContent = `ساري حتى ${expires}`;
                     document.getElementById('remote-lock-overlay')?.remove();
-                    document.querySelector('main')?.classList.remove('hidden');
+                    if (!qrStationOnlyMode) document.querySelector('main')?.classList.remove('hidden');
                     return true;
                 } catch (_) {}
             }
 
             if (label) label.textContent = 'تعذر التحقق';
-            showRemoteLockScreen(
-                'تعذر التحقق من الاشتراك السنوي. يلزم اتصال بالإنترنت لتأكيد التفعيل.',
-                'تحقق من الاتصال أو من مسار license.json في GitHub'
-            );
+            if (!qrStationOnlyMode) {
+                showRemoteLockScreen('تعذر التحقق من الاشتراك السنوي. يلزم اتصال بالإنترنت لتأكيد التفعيل.', 'تحقق من الاتصال أو من مسار license.json في GitHub');
+            }
             return false;
         }
 
@@ -996,6 +1025,8 @@
         let activeScannedCode = null;
         let activeScannedStation = null;
         let scannedNotFound = false;
+        let qrStationOnlyMode = false;
+        let qrPackedFallbackItem = null;
 
         function loadQRScriptFallback(forceRetry = false) {
             if (typeof QRCode !== 'undefined') return Promise.resolve(true);
@@ -1067,7 +1098,9 @@
         }
 
         function addMonths(dateStr, months) {
+            if (!dateStr) return 'غير محدد';
             const d = new Date(dateStr + 'T00:00:00');
+            if (isNaN(d.getTime())) return 'غير محدد';
             d.setMonth(d.getMonth() + months);
             return d.toISOString().split('T')[0];
         }
@@ -1076,7 +1109,11 @@
             if (item.manualStatus === 'damaged') {
                 return { key: 'maintenance', label: 'تحتاج صيانة', badge: 'bg-red-100 text-red-700 border-red-200' };
             }
-            const nextDate = new Date(addMonths(item.lastDate, 3) + 'T00:00:00');
+            const nextStr = addMonths(item.lastDate, 3);
+            const nextDate = new Date(nextStr + 'T00:00:00');
+            if (isNaN(nextDate.getTime())) {
+                return { key: 'valid', label: 'صالحة', badge: 'bg-emerald-100 text-emerald-700 border-emerald-200' };
+            }
             const today = new Date();
             today.setHours(0, 0, 0, 0);
             const diffDays = Math.ceil((nextDate - today) / (1000 * 60 * 60 * 24));
@@ -1236,7 +1273,7 @@
 
                 return `
                     <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-                        <button type="button" onclick="toggleStation('${stationName.replace(/'/g, "\'")}')" class="w-full px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 text-right hover:bg-gray-50 transition">
+                        <button type="button" onclick="toggleStation('${stationName.replace(/'/g, "\\'")}')" class="w-full px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 text-right hover:bg-gray-50 transition">
                             <div class="flex items-center gap-3 min-w-0">
                                 <span class="w-8 h-8 rounded-lg bg-oil-light text-oil-green font-extrabold text-xs flex items-center justify-center shrink-0">${idx}</span>
                                 <div class="min-w-0">
@@ -1380,7 +1417,14 @@
             const item = (sectionRecords[currentSectionKey] || []).find(x => x.id === id);
             if (!item) return;
             const nextDate = addMonths(item.lastDate, 3);
-            const qrPayload = buildQRTargetUrl(item.code, nextDate, currentSectionKey);
+            const qrPayload = buildQRTargetUrl(item.code, nextDate, currentSectionKey, {
+                name: item.name,
+                type: item.type,
+                qty: item.qty || 1,
+                lastDate: item.lastDate,
+                manualStatus: item.manualStatus,
+                inspectors: item.inspectors
+            });
             document.getElementById('qr-station-name').textContent = item.name;
             document.getElementById('qr-code-text').textContent = item.code;
             document.getElementById('qr-type-text').textContent = item.type;
@@ -1580,7 +1624,14 @@
             const item = foamRecords.find(f => f.id === id);
             if (!item) return;
             const nextDate = addMonths(item.lastDate, 3);
-            const qrPayload = buildQRTargetUrl(item.code, nextDate, 'foam');
+            const qrPayload = buildQRTargetUrl(item.code, nextDate, 'foam', {
+                name: item.station,
+                type: `منظومة رغوية — ${item.capacity} (${item.pump})`,
+                qty: 1,
+                lastDate: item.lastDate,
+                manualStatus: item.manualStatus,
+                inspectors: item.inspectors
+            });
             document.getElementById('qr-station-name').textContent = item.station;
             document.getElementById('qr-code-text').textContent = item.code;
             document.getElementById('qr-type-text').textContent = `منظومة رغوية (${item.capacity})`;
@@ -1599,39 +1650,37 @@
         }
 
         /* ==================== QR QUICK INSPECT & ADMIN EDIT ==================== */
-        let activeQRTarget = null; // { kind: 'ext'|'foam'|'section', secKey?: string, id: string }
-        let qriPinMode = 'edit'; // 'edit' | 'full_system'
+        let activeQRTarget = null;
+        let qriPinMode = 'edit';
+        let qrAdminUnlocked = false;
+
+        function getQRTargetItem(target) {
+            if (!target) return null;
+            if (target.kind === 'ext') return records.find(r => r.id === target.id) || null;
+            if (target.kind === 'foam') return foamRecords.find(f => f.id === target.id) || null;
+            if (target.kind === 'section') return (sectionRecords[target.secKey] || []).find(s => s.id === target.id) || null;
+            if (target.kind === 'packed') return qrPackedFallbackItem;
+            return null;
+        }
 
         function openQRInspectModal(target) {
             activeQRTarget = target;
             qrAdminUnlocked = false;
             qriPinMode = 'edit';
             document.getElementById('qri-pin-label').textContent = 'أدخل رمز الإدارة للتعديل (الافتراضي: 2026)';
-            document.getElementById('qri-pin-box').classList.remove('hidden');
+            document.getElementById('qri-pin-box').classList.add('hidden');
             document.getElementById('qri-edit-form').classList.add('hidden');
             document.getElementById('qri-pin-input').value = '';
             document.getElementById('qri-pin-error').classList.add('hidden');
 
-            let item = null, title = '', typeLabel = '', qtyLabel = 1;
-            if (target.kind === 'ext') {
-                item = records.find(r => r.id === target.id);
-                if (!item) return;
-                title = item.station;
-                typeLabel = `${item.type} — ${item.size}`;
-                qtyLabel = item.qty;
-            } else if (target.kind === 'foam') {
-                item = foamRecords.find(f => f.id === target.id);
-                if (!item) return;
-                title = item.station;
-                typeLabel = `منظومة رغوية — ${item.capacity} (${item.pump})`;
-                qtyLabel = 1;
-            } else if (target.kind === 'section') {
-                item = (sectionRecords[target.secKey] || []).find(s => s.id === target.id);
-                if (!item) return;
-                title = item.name;
-                typeLabel = item.type;
-                qtyLabel = item.qty || 1;
-            }
+            const item = getQRTargetItem(target);
+            if (!item) return;
+
+            const title = target.kind === 'section' ? item.name : item.station;
+            const typeLabel = target.kind === 'ext'
+                ? `${item.type} — ${item.size}`
+                : (target.kind === 'foam' ? `منظومة رغوية — ${item.capacity} (${item.pump || ''})` : item.type);
+            const qtyLabel = target.kind === 'foam' ? 1 : (item.qty || 1);
 
             const st = getStatusInfo(item);
             const nextDate = addMonths(item.lastDate, 3);
@@ -1666,17 +1715,12 @@
             document.getElementById('qri-pin-error').classList.add('hidden');
             document.getElementById('qri-pin-box').classList.add('hidden');
             qrAdminUnlocked = true;
-
             unlockQRAdminEdit();
         }
 
         function unlockQRAdminEdit() {
             if (!activeQRTarget) return;
-
-            let item = null;
-            if (activeQRTarget.kind === 'ext') item = records.find(r => r.id === activeQRTarget.id);
-            else if (activeQRTarget.kind === 'foam') item = foamRecords.find(f => f.id === activeQRTarget.id);
-            else if (activeQRTarget.kind === 'section') item = (sectionRecords[activeQRTarget.secKey] || []).find(s => s.id === activeQRTarget.id);
+            const item = getQRTargetItem(activeQRTarget);
             if (!item) return;
 
             document.getElementById('qri-name').value = activeQRTarget.kind === 'section' ? item.name : item.station;
@@ -1707,15 +1751,19 @@
             } else if (activeQRTarget.kind === 'section') {
                 const list = sectionRecords[activeQRTarget.secKey] || [];
                 sectionRecords[activeQRTarget.secKey] = list.map(s => s.id === activeQRTarget.id ? { ...s, name: nameVal, code: codeVal, type: typeVal, qty: qtyVal, lastDate: lastVal, manualStatus: statusVal, inspectors: inspVal } : s);
+            } else if (activeQRTarget.kind === 'packed') {
+                qrPackedFallbackItem = { ...qrPackedFallbackItem, station: nameVal, code: codeVal, type: typeVal, qty: qtyVal, lastDate: lastVal, manualStatus: statusVal, inspectors: inspVal };
             }
 
             saveStorage();
-            renderStations();
-            updateKPIs();
+            if (!qrStationOnlyMode) {
+                renderStations();
+                updateKPIs();
+            } else {
+                renderQRStationOnlyCard({ kind: activeQRTarget.kind, item: getQRTargetItem(activeQRTarget) });
+            }
             openQRInspectModal(activeQRTarget);
         }
-
-        let qrAdminUnlocked = false;
 
         function quickRenewInspection() {
             if (!activeQRTarget) return;
@@ -1732,16 +1780,29 @@
             } else if (activeQRTarget.kind === 'section') {
                 const list = sectionRecords[activeQRTarget.secKey] || [];
                 sectionRecords[activeQRTarget.secKey] = list.map(s => s.id === activeQRTarget.id ? { ...s, lastDate: today, manualStatus: 'ok' } : s);
+            } else if (activeQRTarget.kind === 'packed') {
+                qrPackedFallbackItem = { ...qrPackedFallbackItem, lastDate: today, manualStatus: 'ok' };
             }
             saveStorage();
-            renderStations();
-            updateKPIs();
+            if (!qrStationOnlyMode) {
+                renderStations();
+                updateKPIs();
+            } else {
+                renderQRStationOnlyCard({ kind: activeQRTarget.kind, item: getQRTargetItem(activeQRTarget) });
+            }
             openQRInspectModal(activeQRTarget);
         }
 
         /* QR & PRINT */
         function buildStationQRUrl(item, nextDate) {
-            return buildQRTargetUrl(item.code, nextDate);
+            return buildQRTargetUrl(item.code, nextDate, 'ext', {
+                name: item.station,
+                type: `${item.type} — ${item.size}`,
+                qty: item.qty,
+                lastDate: item.lastDate,
+                manualStatus: item.manualStatus,
+                inspectors: item.inspectors
+            });
         }
 
         async function openQRModal(id, forceRetry = false) {
@@ -1848,6 +1909,9 @@
                 if (pinInp) pinInp.value = '';
             }
             document.getElementById(id).classList.add('hidden');
+            if (id === 'qr-inspect-modal' && qrStationOnlyMode) {
+                document.querySelector('main')?.classList.add('hidden');
+            }
         }
 
         function clearScannedStationFilter() {
@@ -1874,72 +1938,139 @@
             const params = new URLSearchParams(location.search);
             const rawCode = (params.get('station') || '').trim().toUpperCase();
             const secHint = (params.get('sec') || '').trim().toLowerCase();
-            if (!rawCode) {
+            const packedData = decodeStationData(params.get('d'));
+
+            if (!rawCode && !packedData) {
                 activeScannedCode = null;
                 activeScannedStation = null;
                 scannedNotFound = false;
                 document.getElementById('qr-scan-banner')?.classList.add('hidden');
-                return;
+                return false;
             }
 
-            activeScannedCode = rawCode;
+            const codeToUse = rawCode || (packedData.c || '').toUpperCase();
+            activeScannedCode = codeToUse;
+            qrStationOnlyMode = true;
+            activateQRStationOnlyUI(codeToUse);
 
             const secKeys = secHint && sectionRecords[secHint] ? [secHint] : ['gov', 'constructed', 'gas'];
             for (const key of secKeys) {
-                const hit = (sectionRecords[key] || []).find(x => (x.code || '').trim().toUpperCase() === rawCode);
+                const hit = (sectionRecords[key] || []).find(x => (x.code || '').trim().toUpperCase() === codeToUse);
                 if (hit) {
-                    openSectionModal(key);
-                    setTimeout(() => openQRInspectModal({ kind: 'section', secKey: key, id: hit.id }), 200);
-                    return;
+                    renderQRStationOnlyCard({ kind: 'section', item: hit });
+                    openQRInspectModal({ kind: 'section', secKey: key, id: hit.id });
+                    return true;
                 }
             }
 
-            const foamHit = foamRecords.find(f => (f.code || '').trim().toUpperCase() === rawCode);
+            const foamHit = foamRecords.find(f => (f.code || '').trim().toUpperCase() === codeToUse);
             if (foamHit) {
-                currentFoamTab = foamHit.category || 'gov';
-                openFoamModal();
-                setTimeout(() => openQRInspectModal({ kind: 'foam', id: foamHit.id }), 200);
+                renderQRStationOnlyCard({ kind: 'foam', item: foamHit });
+                openQRInspectModal({ kind: 'foam', id: foamHit.id });
+                return true;
+            }
+
+            const match = records.find(r => (r.code || '').trim().toUpperCase() === codeToUse) || null;
+            if (match) {
+                activeScannedStation = match.station;
+                renderQRStationOnlyCard({ kind: 'ext', item: match });
+                openQRInspectModal({ kind: 'ext', id: match.id });
+                return true;
+            }
+
+            if (packedData && (packedData.n || packedData.t || packedData.l)) {
+                qrPackedFallbackItem = {
+                    id: 'packed',
+                    station: packedData.n || `محطة ${codeToUse}`,
+                    name: packedData.n || `محطة ${codeToUse}`,
+                    code: codeToUse,
+                    type: packedData.t || 'مطفأة / منظومة',
+                    qty: Number(packedData.q) || 1,
+                    lastDate: packedData.l || params.get('next') || '',
+                    manualStatus: packedData.s || 'ok',
+                    inspectors: packedData.i || 'غير محدد'
+                };
+                renderQRStationOnlyCard({ kind: 'packed', item: qrPackedFallbackItem });
+                openQRInspectModal({ kind: 'packed', id: 'packed' });
+                return true;
+            }
+
+            scannedNotFound = true;
+            renderQRStationOnlyCard({ kind: 'not_found', code: codeToUse });
+            return true;
+        }
+
+        function activateQRStationOnlyUI(code) {
+            document.querySelector('header')?.classList.add('hidden');
+            document.querySelector('main')?.classList.add('hidden');
+            document.querySelector('footer')?.classList.add('hidden');
+
+            let shell = document.getElementById('qr-station-only-shell');
+            if (!shell) {
+                shell = document.createElement('div');
+                shell.id = 'qr-station-only-shell';
+                shell.className = 'min-h-screen bg-slate-100 flex flex-col items-center justify-center p-4';
+                document.body.appendChild(shell);
+            }
+            shell.classList.remove('hidden');
+            shell.innerHTML = `
+                <div class="w-full max-w-lg bg-white rounded-2xl shadow-xl border-t-4 border-oil-green overflow-hidden">
+                    <div class="bg-oil-green text-white px-5 py-3.5 flex items-center justify-between">
+                        <div>
+                            <h2 class="font-extrabold text-base">بطاقة المحطة الممسوحة (QR)</h2>
+                            <p class="text-xs text-green-100 font-mono">${code}</p>
+                        </div>
+                        <span class="bg-oil-gold text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">عرض محطة فقط</span>
+                    </div>
+                    <div id="qr-station-only-body" class="p-5 space-y-3 text-sm text-gray-700"></div>
+                </div>
+            `;
+        }
+
+        function renderQRStationOnlyCard(info) {
+            const body = document.getElementById('qr-station-only-body');
+            if (!body) return;
+            if (info.kind === 'not_found') {
+                body.innerHTML = `
+                    <div class="bg-red-50 border border-red-200 rounded-xl p-4 text-center space-y-2">
+                        <p class="font-extrabold text-red-700">الكود (${info.code}) غير موجود في السجلات</p>
+                        <p class="text-xs text-gray-600">هذا الرابط مخصص لعرض المحطة الممسوحة فقط.</p>
+                    </div>
+                `;
                 return;
             }
-
-            const match = records.find(r => (r.code || '').trim().toUpperCase() === rawCode) || null;
-            activeScannedStation = match ? match.station : null;
-            scannedNotFound = !match;
-
-            const searchInput = document.getElementById('search-input');
-            const stationSelect = document.getElementById('filter-station');
-            const banner = document.getElementById('qr-scan-banner');
-            const bannerText = document.getElementById('qr-scan-banner-text');
-
-            expandedStations.clear();
-
-            if (match) {
-                if (searchInput) searchInput.value = rawCode;
-                populateStationFilter();
-                if (stationSelect) stationSelect.value = match.station;
-                expandedStations.add(match.station);
-                if (banner && bannerText) {
-                    bannerText.textContent = `عرض مقتصر على المحطة الممسوحة: ${match.station} (${rawCode})`;
-                    banner.classList.remove('hidden');
-                }
-                renderStations();
-                setTimeout(() => openQRInspectModal({ kind: 'ext', id: match.id }), 250);
-            } else {
-                if (banner && bannerText) {
-                    bannerText.textContent = `الكود الممسوح (${rawCode}) غير موجود ضمن السجلات الحالية.`;
-                    banner.classList.remove('hidden');
-                }
-                renderStations();
-            }
+            const item = info.item;
+            const title = info.kind === 'section' ? item.name : item.station;
+            const typeText = info.kind === 'ext'
+                ? `${item.type} — ${item.size}`
+                : (info.kind === 'foam' ? `منظومة رغوية — ${item.capacity}` : item.type);
+            const nextDate = addMonths(item.lastDate, 3);
+            const st = getStatusInfo(item);
+            body.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <strong class="text-base text-oil-dark">${title}</strong>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${st.badge}">${st.label}</span>
+                </div>
+                <p class="text-xs">النوع: <strong>${typeText}</strong> | العدد: <strong>${item.qty || 1}</strong></p>
+                <p class="text-xs">آخر فحص: <strong class="font-mono">${item.lastDate}</strong> | الفحص القادم: <strong class="font-mono text-oil-dark">${nextDate}</strong></p>
+                <p class="text-xs">الكادر الفاحص: <strong>${item.inspectors}</strong></p>
+                <button type="button" onclick="openQRInspectModal(activeQRTarget)" class="w-full mt-2 py-2.5 bg-oil-green hover:bg-oil-dark text-white font-bold rounded-xl text-xs">
+                    فتح نافذة الفحص والتعديل الإداري
+                </button>
+            `;
         }
 
         async function bootApp(forceRetry = false) {
             applyBrandConfig();
+            const isStationOnly = applyScannedStationFilter();
+            if (isStationOnly) {
+                loadQRScriptFallback(forceRetry);
+                return;
+            }
             const ok = await verifyRemoteSubscription();
             if (!ok) return;
             loadQRScriptFallback(forceRetry);
             renderStations();
-            applyScannedStationFilter();
         }
 
         bootApp();
