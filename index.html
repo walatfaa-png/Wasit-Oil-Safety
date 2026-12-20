@@ -814,11 +814,6 @@
                         <button type="submit" class="px-5 py-2 bg-oil-green text-white rounded-lg text-xs font-bold hover:bg-oil-dark">حفظ التعديلات</button>
                     </div>
                 </form>
-
-                <div class="flex justify-between items-center pt-2 border-t border-gray-100">
-                    <span></span>
-                    <button type="button" onclick="closeModal('qr-inspect-modal')" class="px-4 py-1.5 bg-gray-100 rounded-lg text-xs font-bold text-gray-700">إغلاق</button>
-                </div>
             </div>
         </div>
     </div>
@@ -1609,6 +1604,7 @@
 
         function openQRInspectModal(target) {
             activeQRTarget = target;
+            qrAdminUnlocked = false;
             qriPinMode = 'edit';
             document.getElementById('qri-pin-label').textContent = 'أدخل رمز الإدارة للتعديل (الافتراضي: 2026)';
             document.getElementById('qri-pin-box').classList.remove('hidden');
@@ -1669,6 +1665,7 @@
             }
             document.getElementById('qri-pin-error').classList.add('hidden');
             document.getElementById('qri-pin-box').classList.add('hidden');
+            qrAdminUnlocked = true;
 
             unlockQRAdminEdit();
         }
@@ -1718,10 +1715,12 @@
             openQRInspectModal(activeQRTarget);
         }
 
+        let qrAdminUnlocked = false;
+
         function quickRenewInspection() {
             if (!activeQRTarget) return;
             const editFormVisible = !document.getElementById('qri-edit-form').classList.contains('hidden');
-            if (!editFormVisible) {
+            if (!qrAdminUnlocked && !editFormVisible) {
                 toggleQRAdminPinBox();
                 return;
             }
@@ -1842,6 +1841,7 @@
         function closeModal(id) {
             if (id === 'qr-modal') activeQRRecordId = null;
             if (id === 'qr-inspect-modal') {
+                qrAdminUnlocked = false;
                 document.getElementById('qri-edit-form')?.classList.add('hidden');
                 document.getElementById('qri-pin-box')?.classList.add('hidden');
                 const pinInp = document.getElementById('qri-pin-input');
