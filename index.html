@@ -5,27 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>شعبة السلامة والإطفاء | منظومة فحص وصيانة مطافئ الحريق</title>
 
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Google Fonts: Cairo -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-
-    <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <!-- QRCode.js Primary CDN -->
     <script id="qr-cdn-script" src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: {
-                        cairo: ['Cairo', 'sans-serif'],
-                    },
+                    fontFamily: { cairo: ['Cairo', 'sans-serif'] },
                     colors: {
                         oil: {
                             green: '#0b5d3b',
@@ -42,12 +33,7 @@
     </script>
 
     <style>
-        body {
-            font-family: 'Cairo', sans-serif;
-            background-color: #f3f4f6;
-            color: #1f2937;
-        }
-
+        body { font-family: 'Cairo', sans-serif; background-color: #f3f4f6; color: #1f2937; }
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: #f1f1f1; }
         ::-webkit-scrollbar-thumb { background: #0b5d3b; border-radius: 4px; }
@@ -59,72 +45,44 @@
             position: relative;
         }
         .metallic-tag::before, .metallic-tag::after {
-            content: '';
-            position: absolute;
-            width: 12px;
-            height: 12px;
-            background: #cbd5e1;
-            border: 2px solid #64748b;
-            border-radius: 50%;
-            top: 12px;
+            content: ''; position: absolute; width: 12px; height: 12px;
+            background: #cbd5e1; border: 2px solid #64748b; border-radius: 50%; top: 12px;
         }
         .metallic-tag::before { left: 12px; }
         .metallic-tag::after { right: 12px; }
 
         .fade-in { animation: fadeIn 0.2s ease-in-out; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(5px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
         @media print {
             body * { visibility: hidden; }
             .no-print { display: none !important; }
-
             body.printing-report #printable-report-area,
             body.printing-report #printable-report-area * { visibility: visible; }
             body.printing-report #printable-report-area {
                 position: fixed; inset: 0; width: 100%; height: auto;
                 background: #fff !important; padding: 20px; display: block !important;
             }
-
             body.printing-foam #printable-foam-area,
             body.printing-foam #printable-foam-area * { visibility: visible; }
             body.printing-foam #printable-foam-area {
                 position: fixed; inset: 0; width: 100%; height: auto;
                 background: #fff !important; padding: 20px; display: block !important;
             }
-
             body.printing-qr > :not(#qr-modal) { display: none !important; }
             body.printing-qr #qr-modal {
-                position: static !important;
-                background: #fff !important;
-                padding: 0 !important;
-                display: block !important;
-                backdrop-filter: none !important;
+                position: static !important; background: #fff !important; padding: 0 !important;
+                display: block !important; backdrop-filter: none !important;
             }
-            body.printing-qr #qr-modal > div {
-                box-shadow: none !important;
-                max-width: 100% !important;
-                padding: 0 !important;
-            }
+            body.printing-qr #qr-modal > div { box-shadow: none !important; max-width: 100% !important; padding: 0 !important; }
             body.printing-qr #qr-modal .qr-modal-controls { display: none !important; }
             body.printing-qr #printable-qr-area {
-                visibility: visible !important;
-                position: static !important;
-                transform: none !important;
-                margin: 20px auto !important;
-                width: 340px !important;
-                border: 3px solid #0b5d3b !important;
-                box-shadow: none !important;
-                background: #fff !important;
+                visibility: visible !important; position: static !important; transform: none !important;
+                margin: 20px auto !important; width: 340px !important; border: 3px solid #0b5d3b !important;
+                box-shadow: none !important; background: #fff !important;
             }
             body.printing-qr #printable-qr-area * { visibility: visible !important; }
-            body.printing-qr #qr-code-box canvas,
-            body.printing-qr #qr-code-box img {
-                display: block !important;
-                margin: 0 auto !important;
-            }
+            body.printing-qr #qr-code-box canvas, body.printing-qr #qr-code-box img { display: block !important; margin: 0 auto !important; }
         }
     </style>
 </head>
@@ -149,6 +107,15 @@
                         <i class="fa-solid fa-lock"></i>
                         <span>الشعار</span>
                     </button>
+                    <button type="button" onclick="exportBackupJSON()" title="تصدير نسخة احتياطية" class="bg-white/10 hover:bg-white/20 text-white border border-white/30 font-bold px-3 py-2 rounded-lg text-sm transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-download"></i>
+                        <span>نسخة</span>
+                    </button>
+                    <label title="استعادة نسخة احتياطية" class="cursor-pointer bg-white/10 hover:bg-white/20 text-white border border-white/30 font-bold px-3 py-2 rounded-lg text-sm transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-upload"></i>
+                        <span>استعادة</span>
+                        <input type="file" accept="application/json" onchange="importBackupJSON(event)" class="hidden">
+                    </label>
                     <button onclick="openRecordModal()" class="bg-oil-gold hover:bg-oil-goldHover text-white font-bold px-4 py-2 rounded-lg text-sm transition shadow flex items-center gap-2">
                         <i class="fa-solid fa-plus"></i>
                         <span>إضافة محطة / مطفأة</span>
@@ -162,10 +129,8 @@
         </div>
     </header>
 
-    <!-- MAIN CONTENT (مخفي افتراضياً حتى نجاح التحقق السنوي) -->
+    <!-- MAIN CONTENT -->
     <main class="hidden flex-grow max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5 no-print">
-
-        <!-- 1. KPI CARD -->
         <section class="bg-white rounded-2xl shadow-sm border border-gray-100 border-b-4 border-oil-green overflow-hidden">
             <div class="grid grid-cols-2 lg:grid-cols-4 divide-x divide-x-reverse divide-gray-100">
                 <div class="p-3.5 sm:p-4 flex items-center justify-between gap-2 border-b lg:border-b-0 border-gray-100">
@@ -178,7 +143,6 @@
                         <i class="fa-solid fa-fire-extinguisher"></i>
                     </div>
                 </div>
-
                 <div class="p-3.5 sm:p-4 flex items-center justify-between gap-2 border-b lg:border-b-0 border-gray-100">
                     <div class="min-w-0">
                         <p class="text-[11px] sm:text-xs font-semibold text-gray-500 truncate">صالحة ومفحوصة</p>
@@ -189,7 +153,6 @@
                         <i class="fa-solid fa-circle-check"></i>
                     </div>
                 </div>
-
                 <div class="p-3.5 sm:p-4 flex items-center justify-between gap-2">
                     <div class="min-w-0">
                         <p class="text-[11px] sm:text-xs font-semibold text-gray-500 truncate">اقترب موعد الفحص</p>
@@ -200,7 +163,6 @@
                         <i class="fa-solid fa-clock"></i>
                     </div>
                 </div>
-
                 <div class="p-3.5 sm:p-4 flex items-center justify-between gap-2">
                     <div class="min-w-0">
                         <p class="text-[11px] sm:text-xs font-semibold text-gray-500 truncate">متأخرة / تحتاج صيانة</p>
@@ -214,7 +176,7 @@
             </div>
         </section>
 
-        <!-- 2. FOAM SYSTEM BANNER -->
+        <!-- FOAM BANNER -->
         <section onclick="openFoamModal()" class="cursor-pointer group bg-gradient-to-l from-[#073f28] via-[#0b5d3b] to-[#0f3d5e] text-white rounded-2xl shadow-md border-2 border-oil-gold/80 hover:border-oil-gold transition-all p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-4 w-full sm:w-auto">
                 <div class="w-14 h-14 rounded-2xl bg-white/15 border-2 border-oil-gold flex items-center justify-center text-2xl sm:text-3xl text-oil-gold shrink-0 group-hover:scale-105 transition">
@@ -236,9 +198,8 @@
             </div>
         </section>
 
-        <!-- 2B. THREE INDEPENDENT SECTION BANNERS -->
+        <!-- THREE SECTIONS -->
         <section class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <!-- المحطات الحكومية -->
             <div onclick="openSectionModal('gov')" class="cursor-pointer group bg-gradient-to-l from-[#073f28] via-[#0b5d3b] to-[#0f3d5e] text-white rounded-2xl shadow-md border-2 border-oil-gold/80 hover:border-oil-gold transition-all p-4 flex flex-col justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <div class="w-12 h-12 rounded-xl bg-white/15 border-2 border-oil-gold flex items-center justify-center text-xl text-oil-gold shrink-0 group-hover:scale-105 transition">
@@ -258,7 +219,6 @@
                 </div>
             </div>
 
-            <!-- المحطات المشيدة -->
             <div onclick="openSectionModal('constructed')" class="cursor-pointer group bg-gradient-to-l from-[#073f28] via-[#0b5d3b] to-[#0f3d5e] text-white rounded-2xl shadow-md border-2 border-oil-gold/80 hover:border-oil-gold transition-all p-4 flex flex-col justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <div class="w-12 h-12 rounded-xl bg-white/15 border-2 border-oil-gold flex items-center justify-center text-xl text-oil-gold shrink-0 group-hover:scale-105 transition">
@@ -278,7 +238,6 @@
                 </div>
             </div>
 
-            <!-- ساحات الغاز -->
             <div onclick="openSectionModal('gas')" class="cursor-pointer group bg-gradient-to-l from-[#073f28] via-[#0b5d3b] to-[#0f3d5e] text-white rounded-2xl shadow-md border-2 border-oil-gold/80 hover:border-oil-gold transition-all p-4 flex flex-col justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <div class="w-12 h-12 rounded-xl bg-white/15 border-2 border-oil-gold flex items-center justify-center text-xl text-oil-gold shrink-0 group-hover:scale-105 transition">
@@ -299,14 +258,13 @@
             </div>
         </section>
 
-        <!-- 3. SEARCH & FILTERS -->
+        <!-- SEARCH & FILTERS -->
         <section class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 space-y-3">
             <div class="flex flex-col md:flex-row gap-3 items-center justify-between">
                 <div class="relative w-full md:w-96">
                     <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
                     <input type="text" id="search-input" oninput="renderStations()" placeholder="ابحث باسم المحطة، الكود، النوع، أو اسم الفاحص..." class="w-full pr-10 pl-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-oil-green">
                 </div>
-
                 <div class="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end">
                     <select id="filter-station" onchange="renderStations()" class="px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white font-semibold text-gray-700 focus:outline-none focus:ring-2 focus:ring-oil-green">
                         <option value="all">جميع المحطات</option>
@@ -319,7 +277,6 @@
                     </button>
                 </div>
             </div>
-
             <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-gray-100">
                 <span class="text-xs font-bold text-gray-500 ml-1">تصفية حسب الحالة:</span>
                 <button data-status="all" onclick="setStatusFilter('all')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-oil-green text-white shadow-sm">الكل</button>
@@ -335,7 +292,7 @@
             </div>
         </section>
 
-        <!-- 4. COLLAPSIBLE STATIONS LIST -->
+        <!-- COLLAPSIBLE STATIONS -->
         <section class="space-y-3">
             <div class="flex flex-wrap justify-between items-center px-1 gap-2">
                 <h2 class="font-extrabold text-oil-green flex items-center gap-2 text-base sm:text-lg">
@@ -351,7 +308,6 @@
             </div>
 
             <div id="stations-container" class="space-y-3"></div>
-
             <div id="table-empty" class="hidden bg-white rounded-2xl py-12 text-center text-gray-500 border border-gray-100">
                 <i class="fa-solid fa-magnifying-glass text-4xl text-gray-300 mb-3"></i>
                 <p id="table-empty-text" class="font-bold">لا توجد محطات أو سجلات مطابقة للبحث أو التصفية الحالية.</p>
@@ -365,21 +321,15 @@
         <p class="mt-1">الاشتراك السنوي: <strong id="sub-expiry-label" class="text-oil-dark">جاري التحقق...</strong> | حفظ البيانات محلي (LocalStorage)</p>
     </footer>
 
-    <!-- MODAL: BRAND PIN & EDITOR -->
+    <!-- MODALS -->
     <div id="brand-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden fade-in">
             <div class="bg-oil-green text-white px-5 py-3.5 flex justify-between items-center">
-                <h3 class="font-bold flex items-center gap-2">
-                    <i class="fa-solid fa-shield-halved text-oil-gold"></i>
-                    <span>تعديل الشعار والفرع (مقفل برمز)</span>
-                </h3>
-                <button onclick="closeModal('brand-modal')" class="text-white/80 hover:text-white text-xl">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+                <h3 class="font-bold flex items-center gap-2"><i class="fa-solid fa-shield-halved text-oil-gold"></i><span>تعديل الشعار والفرع (مقفل برمز)</span></h3>
+                <button onclick="closeModal('brand-modal')" class="text-white/80 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
             </div>
-
             <div id="brand-pin-step" class="p-5 space-y-3">
-                <label class="block text-xs font-bold text-gray-700">أدخل رمز القفل (الافتراضي: 2026)</label>
+                <label class="block text-xs font-bold text-gray-700">أدخل رمز القفل</label>
                 <input type="password" id="brand-pin-input" inputmode="numeric" placeholder="••••" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-oil-green focus:outline-none">
                 <p id="brand-pin-error" class="hidden text-xs font-bold text-red-600">الرمز غير صحيح</p>
                 <div class="flex justify-end gap-2 pt-2">
@@ -387,15 +337,14 @@
                     <button type="button" onclick="unlockBrandModal()" class="px-5 py-2 bg-oil-green text-white rounded-lg text-sm font-bold hover:bg-oil-dark">فتح التعديل</button>
                 </div>
             </div>
-
             <form id="brand-edit-step" onsubmit="saveBrandSettings(event)" class="hidden p-5 space-y-3">
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">اسم القسم / الشعبة</label>
-                    <input type="text" id="brand-title-input" required placeholder="مثال: قسم السلامة / المركز" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                    <input type="text" id="brand-title-input" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">الفرع / الوصف الرسمي</label>
-                    <input type="text" id="brand-sub-input" required placeholder="مثال: شركة توزيع المنتجات النفطية / فرع واسط" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                    <input type="text" id="brand-sub-input" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">تغيير رمز القفل (اختياري)</label>
@@ -412,7 +361,6 @@
         </div>
     </div>
 
-    <!-- MODAL: INDEPENDENT SECTIONS (GOV / CONSTRUCTED / GAS) -->
     <div id="section-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-2 sm:p-4 no-print">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden fade-in">
             <div class="bg-gradient-to-l from-[#073f28] to-[#0f3d5e] text-white px-5 py-4 flex flex-wrap justify-between items-center gap-3 shrink-0">
@@ -429,12 +377,9 @@
                     <button type="button" onclick="openSectionFormModal()" class="bg-oil-gold hover:bg-oil-goldHover text-white font-bold px-3.5 py-2 rounded-lg text-xs transition flex items-center gap-1.5">
                         <i class="fa-solid fa-plus"></i><span>إضافة موقع</span>
                     </button>
-                    <button type="button" onclick="closeModal('section-modal')" class="text-white/80 hover:text-white text-xl px-2">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
+                    <button type="button" onclick="closeModal('section-modal')" class="text-white/80 hover:text-white text-xl px-2"><i class="fa-solid fa-xmark"></i></button>
                 </div>
             </div>
-
             <div class="p-4 overflow-y-auto flex-grow">
                 <div class="overflow-x-auto border border-gray-200 rounded-xl">
                     <table class="w-full text-sm text-right">
@@ -458,48 +403,42 @@
         </div>
     </div>
 
-    <!-- MODAL: ADD / EDIT SECTION ITEM -->
     <div id="section-form-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto fade-in">
             <div class="bg-[#0f3d5e] text-white px-5 py-3.5 flex justify-between items-center sticky top-0 z-10">
-                <h3 id="section-form-title" class="font-bold flex items-center gap-2">
-                    <i class="fa-solid fa-plus-circle text-oil-gold"></i>
-                    <span>إضافة موقع جديد</span>
-                </h3>
-                <button type="button" onclick="closeModal('section-form-modal')" class="text-white/80 hover:text-white text-xl">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+                <h3 id="section-form-title" class="font-bold flex items-center gap-2"><i class="fa-solid fa-plus-circle text-oil-gold"></i><span>إضافة موقع جديد</span></h3>
+                <button type="button" onclick="closeModal('section-form-modal')" class="text-white/80 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <form onsubmit="saveSectionRecord(event)" class="p-5 space-y-4">
                 <input type="hidden" id="sec-rec-id">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">اسم المحطة / الساحة *</label>
-                        <input type="text" id="sec-name" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                        <input type="text" id="sec-name" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">الكود *</label>
-                        <input type="text" id="sec-code" required placeholder="مثال: GAS-01" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono uppercase focus:ring-2 focus:ring-oil-green focus:outline-none">
+                        <input type="text" id="sec-code" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono uppercase">
                     </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">النوع / السعة *</label>
-                        <input type="text" id="sec-type" required placeholder="مثال: منظومة رغوية + مطافئ" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                        <input type="text" id="sec-type" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">العدد *</label>
-                        <input type="number" id="sec-qty" min="1" value="1" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                        <input type="number" id="sec-qty" min="1" value="1" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
                     </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">تاريخ آخر فحص *</label>
-                        <input type="date" id="sec-last-date" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                        <input type="date" id="sec-last-date" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">الحالة الفنية</label>
-                        <select id="sec-manual-status" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-oil-green focus:outline-none">
+                        <select id="sec-manual-status" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white">
                             <option value="ok">صالحة (تُحسب تلقائياً حسب التاريخ)</option>
                             <option value="damaged">تحتاج صيانة / متابعة</option>
                         </select>
@@ -507,45 +446,38 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">الكادر الفاحص *</label>
-                    <input type="text" id="sec-inspectors" required placeholder="حيدر جميل نجم" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                    <input type="text" id="sec-inspectors" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
                 </div>
                 <div class="flex justify-end gap-2 pt-3 border-t border-gray-100">
-                    <button type="button" onclick="closeModal('section-form-modal')" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-lg text-sm">إلغاء</button>
+                    <button type="button" onclick="closeModal('section-form-modal')" class="px-4 py-2 bg-gray-100 text-gray-700 font-bold rounded-lg text-sm">إلغاء</button>
                     <button type="submit" class="px-6 py-2 bg-[#0f3d5e] hover:bg-oil-dark text-white font-bold rounded-lg text-sm shadow">حفظ</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL: ADD / EDIT EXTINGUISHER -->
     <div id="record-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto fade-in">
             <div class="bg-oil-green text-white px-5 py-3.5 flex justify-between items-center sticky top-0 z-10">
-                <h3 id="record-modal-title" class="font-bold flex items-center gap-2">
-                    <i class="fa-solid fa-plus-circle text-oil-gold"></i>
-                    <span>إضافة محطة / مطفأة جديدة</span>
-                </h3>
-                <button onclick="closeModal('record-modal')" class="text-white/80 hover:text-white text-xl">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+                <h3 id="record-modal-title" class="font-bold flex items-center gap-2"><i class="fa-solid fa-plus-circle text-oil-gold"></i><span>إضافة محطة / مطفأة جديدة</span></h3>
+                <button onclick="closeModal('record-modal')" class="text-white/80 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <form onsubmit="saveRecord(event)" class="p-5 space-y-4">
                 <input type="hidden" id="rec-id">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">اسم المحطة / الموقع *</label>
-                        <input type="text" id="rec-station" required placeholder="مثال: محطة الكوت الجديدة الحكومية" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                        <input type="text" id="rec-station" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">كود المحطة (للباركود) *</label>
-                        <input type="text" id="rec-code" required placeholder="مثال: WST-01" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono uppercase focus:ring-2 focus:ring-oil-green focus:outline-none">
+                        <input type="text" id="rec-code" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono uppercase">
                     </div>
                 </div>
-
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">نوع المطفأة *</label>
-                        <select id="rec-type" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-oil-green focus:outline-none">
+                        <select id="rec-type" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white">
                             <option value="بودرة جافة ABC">بودرة جافة ABC</option>
                             <option value="غاز CO2">غاز CO2</option>
                             <option value="رغوة Foam">رغوة Foam</option>
@@ -554,47 +486,42 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">الحجم *</label>
-                        <input type="text" id="rec-size" required placeholder="مثال: 6 كغم" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                        <input type="text" id="rec-size" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">العدد *</label>
-                        <input type="number" id="rec-qty" min="1" value="1" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                        <input type="number" id="rec-qty" min="1" value="1" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
                     </div>
                 </div>
-
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">تاريخ آخر فحص *</label>
-                        <input type="date" id="rec-last-date" required onchange="previewNextDate()" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                        <input type="date" id="rec-last-date" required onchange="previewNextDate()" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">تاريخ الفحص القادم (+3 أشهر)</label>
                         <input type="date" id="rec-next-date" readonly class="w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg text-sm text-gray-600 cursor-not-allowed">
                     </div>
                 </div>
-
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">الحالة الفنية</label>
-                    <select id="rec-manual-status" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-oil-green focus:outline-none">
+                    <select id="rec-manual-status" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white">
                         <option value="ok">صالحة (تُحسب تلقائياً حسب التاريخ)</option>
                         <option value="damaged">تحتاج صيانة / تعبئة فورية</option>
                     </select>
                 </div>
-
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">أسماء الكادر الفاحص *</label>
-                    <input type="text" id="rec-inspectors" required placeholder="حيدر جميل نجم، وليد عبد الحسين" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                    <input type="text" id="rec-inspectors" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
                 </div>
-
                 <div class="flex justify-end gap-2 pt-3 border-t border-gray-100">
-                    <button type="button" onclick="closeModal('record-modal')" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-lg text-sm">إلغاء</button>
+                    <button type="button" onclick="closeModal('record-modal')" class="px-4 py-2 bg-gray-100 text-gray-700 font-bold rounded-lg text-sm">إلغاء</button>
                     <button type="submit" class="px-6 py-2 bg-oil-green hover:bg-oil-dark text-white font-bold rounded-lg text-sm shadow">حفظ السجل</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL: FOAM SYSTEM -->
     <div id="foam-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-2 sm:p-4 no-print">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden fade-in">
             <div class="bg-gradient-to-l from-[#073f28] to-[#0f3d5e] text-white px-5 py-4 flex flex-wrap justify-between items-center gap-3 shrink-0">
@@ -614,25 +541,19 @@
                     <button onclick="printFoamReport()" class="bg-white text-oil-green hover:bg-gray-100 font-bold px-3.5 py-2 rounded-lg text-xs transition flex items-center gap-1.5">
                         <i class="fa-solid fa-print"></i><span>طباعة تقرير الرغوة</span>
                     </button>
-                    <button onclick="closeModal('foam-modal')" class="text-white/80 hover:text-white text-xl px-2">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
+                    <button onclick="closeModal('foam-modal')" class="text-white/80 hover:text-white text-xl px-2"><i class="fa-solid fa-xmark"></i></button>
                 </div>
             </div>
-
             <div class="flex border-b border-gray-200 bg-gray-50 px-4 pt-3 gap-2 shrink-0">
                 <button id="foam-tab-gov" onclick="switchFoamTab('gov')" class="px-4 py-2.5 rounded-t-xl text-sm font-bold transition bg-white text-oil-green border-t border-r border-l border-gray-200 -mb-px flex items-center gap-2">
-                    <i class="fa-solid fa-building-shield text-oil-gold"></i>
-                    <span>المحطات الحكومية</span>
+                    <i class="fa-solid fa-building-shield text-oil-gold"></i><span>المحطات الحكومية</span>
                     <span id="tab-badge-gov" class="bg-oil-light text-oil-green text-xs px-2 py-0.5 rounded-full">0</span>
                 </button>
                 <button id="foam-tab-constructed" onclick="switchFoamTab('constructed')" class="px-4 py-2.5 rounded-t-xl text-sm font-bold transition text-gray-600 hover:text-oil-green flex items-center gap-2">
-                    <i class="fa-solid fa-industry text-slate-500"></i>
-                    <span>المحطات المشيدة</span>
+                    <i class="fa-solid fa-industry text-slate-500"></i><span>المحطات المشيدة</span>
                     <span id="tab-badge-constructed" class="bg-gray-200 text-gray-700 text-xs px-2 py-0.5 rounded-full">0</span>
                 </button>
             </div>
-
             <div class="p-4 overflow-y-auto flex-grow">
                 <div class="overflow-x-auto border border-gray-200 rounded-xl">
                     <table class="w-full text-sm text-right">
@@ -657,90 +578,72 @@
         </div>
     </div>
 
-    <!-- MODAL: ADD / EDIT FOAM -->
     <div id="foam-form-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto fade-in">
             <div class="bg-[#0f3d5e] text-white px-5 py-3.5 flex justify-between items-center sticky top-0 z-10">
-                <h3 id="foam-form-title" class="font-bold flex items-center gap-2">
-                    <i class="fa-solid fa-fire-flame-curved text-oil-gold"></i>
-                    <span>إضافة منظومة إطفاء رغوية</span>
-                </h3>
-                <button onclick="closeModal('foam-form-modal')" class="text-white/80 hover:text-white text-xl">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+                <h3 id="foam-form-title" class="font-bold flex items-center gap-2"><i class="fa-solid fa-fire-flame-curved text-oil-gold"></i><span>إضافة منظومة إطفاء رغوية</span></h3>
+                <button onclick="closeModal('foam-form-modal')" class="text-white/80 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <form onsubmit="saveFoamRecord(event)" class="p-5 space-y-4">
                 <input type="hidden" id="foam-rec-id">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">تصنيف المحطة *</label>
-                        <select id="foam-category" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-oil-green focus:outline-none">
+                        <select id="foam-category" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white">
                             <option value="gov">محطة حكومية</option>
                             <option value="constructed">محطة مشيدة</option>
                         </select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">كود المنظومة *</label>
-                        <input type="text" id="foam-code" required placeholder="مثال: FM-G05" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono uppercase focus:ring-2 focus:ring-oil-green focus:outline-none">
+                        <input type="text" id="foam-code" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono uppercase">
                     </div>
                 </div>
-
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">اسم المحطة *</label>
-                    <input type="text" id="foam-station" required placeholder="مثال: محطة الكوت الجديدة الحكومية" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                    <input type="text" id="foam-station" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
                 </div>
-
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">سعة خزان الرغوة *</label>
-                        <input type="text" id="foam-capacity" required placeholder="مثال: 1000 لتر" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                        <input type="text" id="foam-capacity" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">حالة المضخة والشبكة *</label>
-                        <input type="text" id="foam-pump" required placeholder="مثال: عاملة وممتازة" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                        <input type="text" id="foam-pump" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
                     </div>
                 </div>
-
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">تاريخ آخر فحص *</label>
-                        <input type="date" id="foam-last-date" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                        <input type="date" id="foam-last-date" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">الحالة الفنية</label>
-                        <select id="foam-manual-status" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-oil-green focus:outline-none">
+                        <select id="foam-manual-status" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white">
                             <option value="ok">صالحة (تُحسب تلقائياً حسب التاريخ)</option>
                             <option value="damaged">تحتاج صيانة / خلل في المضخة</option>
                         </select>
                     </div>
                 </div>
-
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">أسماء الكادر الفاحص *</label>
-                    <input type="text" id="foam-inspectors" required placeholder="حيدر جميل نجم، وليد عبد الحسين" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-oil-green focus:outline-none">
+                    <input type="text" id="foam-inspectors" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
                 </div>
-
                 <div class="flex justify-end gap-2 pt-3 border-t border-gray-100">
-                    <button type="button" onclick="closeModal('foam-form-modal')" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-lg text-sm">إلغاء</button>
+                    <button type="button" onclick="closeModal('foam-form-modal')" class="px-4 py-2 bg-gray-100 text-gray-700 font-bold rounded-lg text-sm">إلغاء</button>
                     <button type="submit" class="px-6 py-2 bg-[#0f3d5e] hover:bg-oil-dark text-white font-bold rounded-lg text-sm shadow">حفظ المنظومة</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL: QR METALLIC TAG -->
     <div id="qr-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 fade-in space-y-5">
             <div class="qr-modal-controls flex justify-between items-center border-b pb-3">
-                <h3 class="font-bold text-oil-green flex items-center gap-2">
-                    <i class="fa-solid fa-qrcode text-oil-gold"></i>
-                    <span>بطاقة QR التعريفية</span>
-                </h3>
-                <button onclick="closeModal('qr-modal')" class="text-gray-400 hover:text-gray-700 text-xl">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+                <h3 class="font-bold text-oil-green flex items-center gap-2"><i class="fa-solid fa-qrcode text-oil-gold"></i><span>بطاقة QR التعريفية</span></h3>
+                <button onclick="closeModal('qr-modal')" class="text-gray-400 hover:text-gray-700 text-xl"><i class="fa-solid fa-xmark"></i></button>
             </div>
-
             <div id="printable-qr-area" class="metallic-tag rounded-2xl p-5 text-center space-y-3">
                 <p id="qr-org-label" class="text-[11px] font-extrabold text-oil-green">وزارة النفط — شركة توزيع المنتجات النفطية / فرع واسط</p>
                 <p class="text-xs font-bold text-gray-700" id="qr-station-name"></p>
@@ -752,90 +655,51 @@
                     <p id="qr-link-preview" class="text-[10px] font-mono text-gray-500 break-all pt-1"></p>
                 </div>
             </div>
-
             <div class="qr-modal-controls flex justify-end gap-2">
                 <button onclick="closeModal('qr-modal')" class="px-4 py-2 bg-gray-100 rounded-lg text-sm font-bold text-gray-700">إغلاق</button>
-                <button onclick="printQR()" class="px-5 py-2 bg-oil-green text-white rounded-lg text-sm font-bold hover:bg-oil-dark">
-                    <i class="fa-solid fa-print ml-1"></i>طباعة البطاقة
-                </button>
+                <button onclick="printQR()" class="px-5 py-2 bg-oil-green text-white rounded-lg text-sm font-bold hover:bg-oil-dark"><i class="fa-solid fa-print ml-1"></i>طباعة البطاقة</button>
             </div>
         </div>
     </div>
 
-    <!-- MODAL: QR QUICK INSPECT (ADMIN PIN LOCKED) -->
     <div id="qr-inspect-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto fade-in">
             <div class="bg-gradient-to-l from-[#073f28] to-[#0f3d5e] text-white px-5 py-3.5 flex justify-between items-center sticky top-0 z-10">
-                <h3 class="font-bold flex items-center gap-2">
-                    <i class="fa-solid fa-qrcode text-oil-gold"></i>
-                    <span>بطاقة الفحص السريع (QR)</span>
-                </h3>
-                <button type="button" onclick="closeModal('qr-inspect-modal')" class="text-white/80 hover:text-white text-xl">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+                <h3 class="font-bold flex items-center gap-2"><i class="fa-solid fa-qrcode text-oil-gold"></i><span>بطاقة الفحص السريع (QR)</span></h3>
+                <button type="button" onclick="closeModal('qr-inspect-modal')" class="text-white/80 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
             </div>
-
             <div class="p-5 space-y-4">
                 <div id="qri-details" class="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-2 text-sm"></div>
-
-                <div class="flex flex-wrap gap-2">
+                <div id="qri-actions" class="flex flex-wrap gap-2">
                     <button type="button" onclick="quickRenewInspection()" class="flex-1 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5">
-                        <i class="fa-solid fa-check-double"></i>
-                        <span>تأكيد فحص اليوم (+3 أشهر)</span>
+                        <i class="fa-solid fa-check-double"></i><span>تأكيد فحص اليوم (+3 أشهر)</span>
                     </button>
                     <button type="button" onclick="toggleQRAdminPinBox()" class="py-2.5 px-4 bg-oil-gold hover:bg-oil-goldHover text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5">
-                        <i class="fa-solid fa-lock"></i>
-                        <span>تعديل إداري برمز</span>
+                        <i class="fa-solid fa-lock"></i><span>تعديل إداري برمز</span>
                     </button>
                 </div>
-
                 <div id="qri-pin-box" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
-                    <label id="qri-pin-label" class="block text-xs font-bold text-amber-900">أدخل رمز الإدارة للتعديل (الافتراضي: 2026)</label>
+                    <label id="qri-pin-label" class="block text-xs font-bold text-amber-900">أدخل رمز الإدارة للتعديل</label>
                     <div class="flex gap-2">
                         <input type="password" id="qri-pin-input" inputmode="numeric" placeholder="••••" onkeydown="if(event.key==='Enter'){event.preventDefault();verifyQRAdminPin();}" class="flex-1 px-3 py-2 border border-amber-300 rounded-lg text-sm font-mono bg-white focus:ring-2 focus:ring-oil-green focus:outline-none">
                         <button type="button" onclick="verifyQRAdminPin()" class="px-4 py-2 bg-oil-green text-white rounded-lg text-xs font-bold hover:bg-oil-dark">فتح</button>
                     </div>
                     <p id="qri-pin-error" class="hidden text-xs font-bold text-red-600">الرمز غير صحيح</p>
                 </div>
-
                 <form id="qri-edit-form" onsubmit="saveQRAdminEdit(event)" class="hidden border-t border-gray-200 pt-4 space-y-3">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-bold text-gray-700 mb-1">الاسم / المحطة</label>
-                            <input type="text" id="qri-name" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-gray-700 mb-1">الكود</label>
-                            <input type="text" id="qri-code" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono uppercase">
-                        </div>
+                        <div><label class="block text-xs font-bold text-gray-700 mb-1">الاسم / المحطة</label><input type="text" id="qri-name" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"></div>
+                        <div><label class="block text-xs font-bold text-gray-700 mb-1">الكود</label><input type="text" id="qri-code" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono uppercase"></div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-bold text-gray-700 mb-1">النوع / السعة</label>
-                            <input type="text" id="qri-type" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-gray-700 mb-1">العدد</label>
-                            <input type="number" id="qri-qty" min="1" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
-                        </div>
+                        <div><label class="block text-xs font-bold text-gray-700 mb-1">النوع / السعة</label><input type="text" id="qri-type" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"></div>
+                        <div><label class="block text-xs font-bold text-gray-700 mb-1">العدد</label><input type="number" id="qri-qty" min="1" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"></div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-bold text-gray-700 mb-1">تاريخ آخر فحص</label>
-                            <input type="date" id="qri-last-date" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-gray-700 mb-1">الحالة الفنية</label>
-                            <select id="qri-status" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white">
-                                <option value="ok">صالحة</option>
-                                <option value="damaged">تحتاج صيانة</option>
-                            </select>
-                        </div>
+                        <div><label class="block text-xs font-bold text-gray-700 mb-1">تاريخ آخر فحص</label><input type="date" id="qri-last-date" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"></div>
+                        <div><label class="block text-xs font-bold text-gray-700 mb-1">الحالة الفنية</label><select id="qri-status" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white"><option value="ok">صالحة</option><option value="damaged">تحتاج صيانة</option></select></div>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-gray-700 mb-1">الكادر الفاحص</label>
-                        <input type="text" id="qri-inspectors" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
-                    </div>
+                    <div><label class="block text-xs font-bold text-gray-700 mb-1">الكادر الفاحص</label><input type="text" id="qri-inspectors" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"></div>
                     <div class="flex justify-end gap-2 pt-2">
                         <button type="button" onclick="closeModal('qr-inspect-modal')" class="px-4 py-2 bg-gray-100 rounded-lg text-xs font-bold text-gray-700">إغلاق</button>
                         <button type="submit" class="px-5 py-2 bg-oil-green text-white rounded-lg text-xs font-bold hover:bg-oil-dark">حفظ التعديلات</button>
@@ -845,12 +709,19 @@
         </div>
     </div>
 
-    <!-- PRINTABLE AREAS -->
     <div id="printable-report-area" class="hidden"></div>
     <div id="printable-foam-area" class="hidden"></div>
 
     <script>
-        /* ==================== PUBLIC URL & STATION-ONLY QR PAYLOAD ==================== */
+        function escapeHtml(val) {
+            return String(val ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         const PUBLIC_APP_URL = 'https://walatfaa-png.github.io/Wasit-Oil-Safety/';
 
         function encodeStationData(payloadObj) {
@@ -870,9 +741,7 @@
                 const bytes = new Uint8Array(bin.length);
                 for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
                 return JSON.parse(new TextDecoder().decode(bytes));
-            } catch (_) {
-                return null;
-            }
+            } catch (_) { return null; }
         }
 
         function buildQRTargetUrl(code, nextDate, sectionType = 'ext', extra = {}) {
@@ -880,27 +749,21 @@
             const base = isHttp ? `${location.origin}${location.pathname}` : PUBLIC_APP_URL;
             const sep = base.includes('?') ? '&' : '?';
             const packed = encodeStationData({
-                n: extra.name || '',
-                c: code,
-                t: extra.type || '',
-                q: extra.qty || 1,
-                l: extra.lastDate || '',
-                s: extra.manualStatus || 'ok',
-                i: extra.inspectors || '',
-                sec: sectionType
+                n: extra.name || '', c: code, t: extra.type || '',
+                q: extra.qty || 1, l: extra.lastDate || '', s: extra.manualStatus || 'ok',
+                i: extra.inspectors || '', sec: sectionType
             });
             return `${base}${sep}station=${encodeURIComponent(code)}&sec=${encodeURIComponent(sectionType)}&next=${encodeURIComponent(nextDate)}&d=${encodeURIComponent(packed)}`;
         }
 
-        /* ==================== ANNUAL SUBSCRIPTION LOCK ==================== */
         const LICENSE_URL = 'https://raw.githubusercontent.com/walatfaa-png/Wasit-Oil-Safety/main/license.json';
         const LICENSE_FALLBACK_URL = 'https://raw.githubusercontent.com/walatfaa-png/Wasit-Oil-Safety/main/Wasit%20Oil%20Safety/license.json';
         const SUB_CLOCK_KEY = 'wasit_sub_clock_guard_v1';
+        let subscriptionActive = false;
 
         function showRemoteLockScreen(message, details = '') {
             const main = document.querySelector('main');
             if (main) main.classList.add('hidden');
-
             let overlay = document.getElementById('remote-lock-overlay');
             if (!overlay) {
                 overlay = document.createElement('div');
@@ -908,15 +771,12 @@
                 overlay.className = 'fixed inset-0 z-50 bg-slate-950/95 flex items-center justify-center p-4';
                 document.body.appendChild(overlay);
             }
-
             overlay.innerHTML = `
                 <div class="bg-white rounded-2xl max-w-md w-full p-6 text-center space-y-4 shadow-2xl border-t-4 border-red-600">
-                    <div class="w-14 h-14 mx-auto rounded-full bg-red-50 text-red-600 flex items-center justify-center text-2xl">
-                        <i class="fa-solid fa-lock"></i>
-                    </div>
+                    <div class="w-14 h-14 mx-auto rounded-full bg-red-50 text-red-600 flex items-center justify-center text-2xl"><i class="fa-solid fa-lock"></i></div>
                     <h2 class="text-xl font-extrabold text-gray-900">انتهى الاشتراك السنوي / المنظومة متوقفة</h2>
-                    <p class="text-sm text-gray-600">${message}</p>
-                    ${details ? `<p class="text-xs font-mono bg-gray-100 py-1.5 rounded text-gray-700">${details}</p>` : ''}
+                    <p class="text-sm text-gray-600">${escapeHtml(message)}</p>
+                    ${details ? `<p class="text-xs font-mono bg-gray-100 py-1.5 rounded text-gray-700">${escapeHtml(details)}</p>` : ''}
                     <button onclick="bootApp(true)" class="w-full py-2.5 bg-oil-green text-white font-bold rounded-lg text-sm hover:bg-oil-dark">
                         <i class="fa-solid fa-rotate-right ml-1"></i>إعادة التحقق من الاشتراك
                     </button>
@@ -932,7 +792,6 @@
                 try {
                     const res = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' });
                     if (!res.ok) continue;
-
                     const data = await res.json();
                     const today = new Date().toISOString().split('T')[0];
                     const expires = data.expires || '';
@@ -944,21 +803,18 @@
 
                     if (today < prevMax) {
                         if (label) label.textContent = 'متوقف (تلاعب بالتاريخ)';
-                        if (!qrStationOnlyMode) {
-                            showRemoteLockScreen('تم اكتشاف تغيير في تاريخ الجهاز للخلف. يرجى مراجعة الإدارة.', `تاريخ الانتهاء: ${expires || 'غير محدد'}`);
-                        }
+                        subscriptionActive = false;
+                        if (!qrStationOnlyMode) showRemoteLockScreen('تم اكتشاف تغيير في تاريخ الجهاز للخلف. يرجى مراجعة الإدارة.', `تاريخ الانتهاء: ${expires || 'غير محدد'}`);
                         return false;
                     }
-
                     if (!isActive || today > expires) {
                         if (label) label.textContent = `منتهي (${expires || 'غير محدد'})`;
-                        if (!qrStationOnlyMode) {
-                            showRemoteLockScreen('انتهى الاشتراك السنوي أو تم إيقاف التفعيل من الإدارة.', `الحالة: ${data.active ? 'مفعّل' : 'متوقف'} | الانتهاء: ${expires || 'غير محدد'}`);
-                        }
+                        subscriptionActive = false;
+                        if (!qrStationOnlyMode) showRemoteLockScreen('انتهى الاشتراك السنوي أو تم إيقاف التفعيل من الإدارة.', `الحالة: ${data.active ? 'مفعّل' : 'متوقف'} | الانتهاء: ${expires || 'غير محدد'}`);
                         return false;
                     }
-
                     if (label) label.textContent = `ساري حتى ${expires}`;
+                    subscriptionActive = true;
                     document.getElementById('remote-lock-overlay')?.remove();
                     if (!qrStationOnlyMode) document.querySelector('main')?.classList.remove('hidden');
                     return true;
@@ -966,19 +822,14 @@
             }
 
             if (label) label.textContent = 'تعذر التحقق';
-            if (!qrStationOnlyMode) {
-                showRemoteLockScreen('تعذر التحقق من الاشتراك السنوي. يلزم اتصال بالإنترنت لتأكيد التفعيل.', 'تحقق من الاتصال أو من مسار license.json في GitHub');
-            }
+            subscriptionActive = false;
+            if (!qrStationOnlyMode) showRemoteLockScreen('تعذر التحقق من الاشتراك السنوي. يلزم اتصال بالإنترنت لتأكيد التفعيل.', 'تحقق من الاتصال أو من مسار license.json في GitHub');
             return false;
         }
 
-        /* ==================== BRANDING (PIN LOCKED) ==================== */
         const BRAND_STORAGE_KEY = 'wasit_brand_config_v1';
         const BRAND_PIN_KEY = 'wasit_brand_pin_v1';
-        const DEFAULT_BRAND = {
-            title: 'شعبة السلامة والإطفاء',
-            sub: 'شركة توزيع المنتجات النفطية / فرع واسط — منظومة فحص وصيانة مطافئ الحريق'
-        };
+        const DEFAULT_BRAND = { title: 'شعبة السلامة والإطفاء', sub: 'شركة توزيع المنتجات النفطية / فرع واسط — منظومة فحص وصيانة مطافئ الحريق' };
 
         function getBrandConfig() {
             try { return { ...DEFAULT_BRAND, ...JSON.parse(localStorage.getItem(BRAND_STORAGE_KEY) || '{}') }; }
@@ -1005,10 +856,7 @@
         function unlockBrandModal() {
             const expected = localStorage.getItem(BRAND_PIN_KEY) || '2026';
             const entered = document.getElementById('brand-pin-input').value.trim();
-            if (entered !== expected) {
-                document.getElementById('brand-pin-error').classList.remove('hidden');
-                return;
-            }
+            if (entered !== expected) { document.getElementById('brand-pin-error').classList.remove('hidden'); return; }
             const cfg = getBrandConfig();
             document.getElementById('brand-title-input').value = cfg.title;
             document.getElementById('brand-sub-input').value = cfg.sub;
@@ -1030,13 +878,8 @@
             closeModal('brand-modal');
         }
 
-        function resetBrandSettings() {
-            localStorage.removeItem(BRAND_STORAGE_KEY);
-            applyBrandConfig();
-            closeModal('brand-modal');
-        }
+        function resetBrandSettings() { localStorage.removeItem(BRAND_STORAGE_KEY); applyBrandConfig(); closeModal('brand-modal'); }
 
-        /* ==================== STORAGE & QR CDN FALLBACK ==================== */
         const STORAGE_EXT = 'wasit_fire_ext_v1';
         const STORAGE_FOAM = 'wasit_fire_foam_v1';
         const STORAGE_SECTIONS = 'wasit_fire_sections_v1';
@@ -1047,38 +890,27 @@
             'https://unpkg.com/qrcodejs@1.0.0/qrcode.min.js'
         ];
 
-        let qrLoadPromise = null;
-        let activeQRRecordId = null;
-        let activeScannedCode = null;
-        let activeScannedStation = null;
-        let scannedNotFound = false;
-        let qrStationOnlyMode = false;
-        let qrPackedFallbackItem = null;
+        let qrLoadPromise = null, activeQRRecordId = null, activeScannedCode = null, activeScannedStation = null;
+        let scannedNotFound = false, qrStationOnlyMode = false, qrPackedFallbackItem = null;
 
         function loadQRScriptFallback(forceRetry = false) {
             if (typeof QRCode !== 'undefined') return Promise.resolve(true);
             if (qrLoadPromise && !forceRetry) return qrLoadPromise;
-
             qrLoadPromise = new Promise((resolve) => {
                 let index = 0;
-
                 function tryNext() {
                     if (typeof QRCode !== 'undefined') { resolve(true); return; }
                     if (!navigator.onLine && index > 0) { resolve(false); return; }
                     if (index >= QR_CDN_SOURCES.length) { resolve(false); return; }
-
-                    const src = QR_CDN_SOURCES[index++];
                     const script = document.createElement('script');
-                    script.src = src;
+                    script.src = QR_CDN_SOURCES[index++];
                     script.async = true;
                     script.onload = () => { if (typeof QRCode !== 'undefined') resolve(true); else tryNext(); };
                     script.onerror = () => tryNext();
                     document.head.appendChild(script);
                 }
-
                 tryNext();
             }).finally(() => { if (typeof QRCode === 'undefined') qrLoadPromise = null; });
-
             return qrLoadPromise;
         }
 
@@ -1089,34 +921,25 @@
             { id: '4', station: 'محطة الزبيدية الحكومية', code: 'WST-03', type: 'رغوة Foam', size: '9 لتر', qty: 6, lastDate: '2026-06-01', manualStatus: 'ok', inspectors: 'حيدر جميل نجم' },
             { id: '5', station: 'محطة جصان الحكومية', code: 'WST-04', type: 'بودرة جافة ABC', size: '6 كغم', qty: 7, lastDate: '2026-09-12', manualStatus: 'damaged', inspectors: 'وليد عبد الحسين' }
         ];
-
         const DEFAULT_FOAM = [
             { id: 'f1', category: 'gov', code: 'FM-G01', station: 'محطة الكوت الجديدة الحكومية', capacity: '1000 لتر', pump: 'عاملة وممتازة', lastDate: '2026-10-10', manualStatus: 'ok', inspectors: 'حيدر جميل نجم' },
             { id: 'f2', category: 'gov', code: 'FM-G02', station: 'محطة درة واسط الحكومية', capacity: '1500 لتر', pump: 'ضغط سليم', lastDate: '2026-09-20', manualStatus: 'ok', inspectors: 'كاظم عزيز طالب' },
             { id: 'f3', category: 'constructed', code: 'FM-C01', station: 'محطة الأفنان المشيدة', capacity: '2000 لتر', pump: 'تحتاج فحص صمام', lastDate: '2026-08-01', manualStatus: 'damaged', inspectors: 'وليد عبد الحسين' }
         ];
-
         const DEFAULT_SECTIONS = {
             gov: [
                 { id: 'sg1', name: 'محطة الكوت القديمة الحكومية', code: 'GOV-01', type: 'مطافئ + منظومة رغوية', qty: 1, lastDate: '2026-10-10', manualStatus: 'ok', inspectors: 'حيدر جميل نجم' },
                 { id: 'sg2', name: 'محطة الكوت الجديدة الحكومية', code: 'GOV-02', type: 'مطافئ + منظومة رغوية', qty: 1, lastDate: '2026-10-15', manualStatus: 'ok', inspectors: 'وليد عبد الحسين' }
             ],
-            constructed: [
-                { id: 'sc1', name: 'محطة الأفنان المشيدة', code: 'BLT-01', type: 'مطافئ + منظومة رغوية', qty: 1, lastDate: '2026-09-25', manualStatus: 'ok', inspectors: 'كاظم عزيز طالب' }
-            ],
-            gas: [
-                { id: 'sga1', name: 'ساحة غاز واسط المركزية', code: 'GAS-01', type: 'منظومة رغوية + مرشات', qty: 1, lastDate: '2026-10-05', manualStatus: 'ok', inspectors: 'حيدر جميل نجم' }
-            ]
+            constructed: [{ id: 'sc1', name: 'محطة الأفنان المشيدة', code: 'BLT-01', type: 'مطافئ + منظومة رغوية', qty: 1, lastDate: '2026-09-25', manualStatus: 'ok', inspectors: 'كاظم عزيز طالب' }],
+            gas: [{ id: 'sga1', name: 'ساحة غاز واسط المركزية', code: 'GAS-01', type: 'منظومة رغوية + مرشات', qty: 1, lastDate: '2026-10-05', manualStatus: 'ok', inspectors: 'حيدر جميل نجم' }]
         };
 
         let records = JSON.parse(localStorage.getItem(STORAGE_EXT)) || DEFAULT_EXT;
         let foamRecords = JSON.parse(localStorage.getItem(STORAGE_FOAM)) || DEFAULT_FOAM;
         let sectionRecords = JSON.parse(localStorage.getItem(STORAGE_SECTIONS)) || DEFAULT_SECTIONS;
 
-        let currentStatusFilter = 'all';
-        let currentFoamTab = 'gov';
-        let currentSectionKey = 'gov';
-        let expandedStations = new Set();
+        let currentStatusFilter = 'all', currentFoamTab = 'gov', currentSectionKey = 'gov', expandedStations = new Set();
 
         function saveStorage() {
             localStorage.setItem(STORAGE_EXT, JSON.stringify(records));
@@ -1124,27 +947,58 @@
             localStorage.setItem(STORAGE_SECTIONS, JSON.stringify(sectionRecords));
         }
 
+        function exportBackupJSON() {
+            const payload = { version: 1, exportedAt: new Date().toISOString(), records, foamRecords, sectionRecords };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `wasit-safety-backup-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importBackupJSON(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(reader.result);
+                    if (Array.isArray(data.records)) records = data.records;
+                    if (Array.isArray(data.foamRecords)) foamRecords = data.foamRecords;
+                    if (data.sectionRecords && typeof data.sectionRecords === 'object') sectionRecords = data.sectionRecords;
+                    saveStorage();
+                    renderStations();
+                    alert('تمت استعادة النسخة الاحتياطية بنجاح.');
+                } catch (_) { alert('ملف النسخة الاحتياطية غير صالح.'); }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
         function addMonths(dateStr, months) {
             if (!dateStr) return 'غير محدد';
-            const d = new Date(dateStr + 'T00:00:00');
-            if (isNaN(d.getTime())) return 'غير محدد';
-            d.setMonth(d.getMonth() + months);
-            return d.toISOString().split('T')[0];
+            const parts = dateStr.split('-').map(Number);
+            if (parts.length !== 3 || parts.some(isNaN)) return 'غير محدد';
+            const [y, m, day] = parts;
+            const targetMonthIndex = (m - 1) + months;
+            const lastDayOfTarget = new Date(y, targetMonthIndex + 1, 0).getDate();
+            const clampedDay = Math.min(day, lastDayOfTarget);
+            const d = new Date(y, targetMonthIndex, clampedDay);
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
         }
 
         function getStatusInfo(item) {
-            if (item.manualStatus === 'damaged') {
-                return { key: 'maintenance', label: 'تحتاج صيانة', badge: 'bg-red-100 text-red-700 border-red-200' };
-            }
+            if (item.manualStatus === 'damaged') return { key: 'maintenance', label: 'تحتاج صيانة', badge: 'bg-red-100 text-red-700 border-red-200' };
             const nextStr = addMonths(item.lastDate, 3);
             const nextDate = new Date(nextStr + 'T00:00:00');
-            if (isNaN(nextDate.getTime())) {
-                return { key: 'valid', label: 'صالحة', badge: 'bg-emerald-100 text-emerald-700 border-emerald-200' };
-            }
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
+            if (isNaN(nextDate.getTime())) return { key: 'valid', label: 'صالحة', badge: 'bg-emerald-100 text-emerald-700 border-emerald-200' };
+            const today = new Date(); today.setHours(0, 0, 0, 0);
             const diffDays = Math.ceil((nextDate - today) / (1000 * 60 * 60 * 24));
-
             if (diffDays < 0) return { key: 'maintenance', label: 'متأخرة', badge: 'bg-red-100 text-red-700 border-red-200' };
             if (diffDays <= 15) return { key: 'due_soon', label: `خلال ${diffDays} يوم`, badge: 'bg-amber-100 text-amber-800 border-amber-200' };
             return { key: 'valid', label: 'صالحة', badge: 'bg-emerald-100 text-emerald-700 border-emerald-200' };
@@ -1153,7 +1007,6 @@
         function updateKPIs() {
             const stationsSet = new Set(records.map(r => r.station));
             let totalQty = 0, validQty = 0, dueQty = 0, overdueQty = 0;
-
             records.forEach(r => {
                 const st = getStatusInfo(r).key;
                 const qty = Number(r.qty) || 1;
@@ -1162,12 +1015,10 @@
                 else if (st === 'due_soon') dueQty += qty;
                 else overdueQty += qty;
             });
-
-            const readiness = totalQty ? Math.round((validQty / totalQty) * 100) : 0;
             document.getElementById('kpi-total-ext').textContent = totalQty;
             document.getElementById('kpi-stations').textContent = stationsSet.size;
             document.getElementById('kpi-valid').textContent = validQty;
-            document.getElementById('kpi-readiness').textContent = readiness + '%';
+            document.getElementById('kpi-readiness').textContent = (totalQty ? Math.round((validQty / totalQty) * 100) : 0) + '%';
             document.getElementById('kpi-due').textContent = dueQty;
             document.getElementById('kpi-overdue').textContent = overdueQty;
 
@@ -1188,9 +1039,9 @@
             const select = document.getElementById('filter-station');
             const prev = select.value;
             const stations = [...new Set(records.map(r => r.station))];
-            const options = stations.map(s => `<option value="${s}">${s}</option>`);
+            const options = stations.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`);
             if (activeScannedStation && !stations.includes(activeScannedStation)) {
-                options.unshift(`<option value="${activeScannedStation}">${activeScannedStation}</option>`);
+                options.unshift(`<option value="${escapeHtml(activeScannedStation)}">${escapeHtml(activeScannedStation)}</option>`);
             }
             select.innerHTML = `<option value="all">جميع المحطات (${stations.length})</option>` + options.join('');
             if (stations.includes(prev) || prev === activeScannedStation) select.value = prev;
@@ -1213,15 +1064,13 @@
 
         function toggleAllStations(expand) {
             if (!expand) { expandedStations.clear(); renderStations(); return; }
-            const stations = [...new Set(records.map(r => r.station))];
-            stations.forEach(s => expandedStations.add(s));
+            [...new Set(records.map(r => r.station))].forEach(s => expandedStations.add(s));
             renderStations();
         }
 
         function renderStations() {
             updateKPIs();
             populateStationFilter();
-
             const q = document.getElementById('search-input').value.trim().toLowerCase();
             const stationFilter = document.getElementById('filter-station').value;
             const isSearching = q.length > 0 || currentStatusFilter !== 'all' || Boolean(activeScannedCode);
@@ -1231,14 +1080,9 @@
                 records.forEach(r => {
                     const st = getStatusInfo(r);
                     const matchesScannedCode = !activeScannedCode || (r.code || '').trim().toUpperCase() === activeScannedCode;
-                    const matchesQuery = !q ||
-                        r.station.toLowerCase().includes(q) ||
-                        r.code.toLowerCase().includes(q) ||
-                        r.type.toLowerCase().includes(q) ||
-                        r.inspectors.toLowerCase().includes(q);
+                    const matchesQuery = !q || r.station.toLowerCase().includes(q) || r.code.toLowerCase().includes(q) || r.type.toLowerCase().includes(q) || r.inspectors.toLowerCase().includes(q);
                     const matchesStation = stationFilter === 'all' || r.station === stationFilter;
                     const matchesStatus = currentStatusFilter === 'all' || st.key === currentStatusFilter;
-
                     if (matchesScannedCode && matchesQuery && matchesStation && matchesStatus) {
                         if (!grouped.has(r.station)) grouped.set(r.station, { code: r.code, items: [] });
                         grouped.get(r.station).items.push({ ...r, statusInfo: st });
@@ -1253,9 +1097,7 @@
 
             if (grouped.size === 0) {
                 container.innerHTML = '';
-                emptyText.textContent = scannedNotFound
-                    ? `لم يتم العثور على محطة بالكود (${activeScannedCode}) في السجلات.`
-                    : 'لا توجد محطات أو سجلات مطابقة للبحث أو التصفية الحالية.';
+                emptyText.textContent = scannedNotFound ? `لم يتم العثور على محطة بالكود (${activeScannedCode}) في السجلات.` : 'لا توجد محطات أو سجلات مطابقة للبحث أو التصفية الحالية.';
                 emptyEl.classList.remove('hidden');
                 return;
             }
@@ -1267,46 +1109,37 @@
                 const totalQty = group.items.reduce((acc, i) => acc + (Number(i.qty) || 1), 0);
                 const hasMaint = group.items.some(i => i.statusInfo.key === 'maintenance');
                 const hasDue = group.items.some(i => i.statusInfo.key === 'due_soon');
-
-                const summaryBadge = hasMaint
-                    ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700 border border-red-200">تحتاج صيانة</span>'
-                    : hasDue
-                        ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">اقترب الفحص</span>'
-                        : '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">جاهزة</span>';
-
+                const summaryBadge = hasMaint ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700 border border-red-200">تحتاج صيانة</span>'
+                    : hasDue ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">اقترب الفحص</span>'
+                    : '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">جاهزة</span>';
                 const isOpen = isSearching || expandedStations.has(stationName);
 
-                const rowsHtml = group.items.map((item, rIdx) => {
-                    const nextDate = addMonths(item.lastDate, 3);
-                    return `
-                        <tr class="hover:bg-oil-light/40 transition">
-                            <td class="px-3 py-2.5 text-center font-bold text-gray-500">${rIdx + 1}</td>
-                            <td class="px-3 py-2.5 font-semibold text-gray-800">${item.type} — <span class="text-oil-green">${item.size}</span></td>
-                            <td class="px-3 py-2.5 text-center font-extrabold">${item.qty}</td>
-                            <td class="px-3 py-2.5 font-mono text-xs">${item.lastDate}</td>
-                            <td class="px-3 py-2.5 font-mono text-xs font-bold text-oil-dark">${nextDate}</td>
-                            <td class="px-3 py-2.5 text-center">
-                                <span class="px-2 py-0.5 rounded-full text-xs font-bold border ${item.statusInfo.badge}">${item.statusInfo.label}</span>
-                            </td>
-                            <td class="px-3 py-2.5 text-xs text-gray-700">${item.inspectors}</td>
-                            <td class="px-3 py-2.5 text-center whitespace-nowrap">
-                                <button onclick="openQRModal('${item.id}')" title="بطاقة QR" class="p-1.5 text-oil-green hover:bg-oil-light rounded-lg"><i class="fa-solid fa-qrcode"></i></button>
-                                <button onclick="editRecord('${item.id}')" title="تعديل" class="p-1.5 text-amber-600 hover:bg-amber-50 rounded-lg"><i class="fa-solid fa-pen"></i></button>
-                                <button onclick="deleteRecord('${item.id}')" title="حذف" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"><i class="fa-solid fa-trash"></i></button>
-                            </td>
-                        </tr>
-                    `;
-                }).join('');
+                const rowsHtml = group.items.map((item, rIdx) => `
+                    <tr class="hover:bg-oil-light/40 transition">
+                        <td class="px-3 py-2.5 text-center font-bold text-gray-500">${rIdx + 1}</td>
+                        <td class="px-3 py-2.5 font-semibold text-gray-800">${escapeHtml(item.type)} — <span class="text-oil-green">${escapeHtml(item.size)}</span></td>
+                        <td class="px-3 py-2.5 text-center font-extrabold">${escapeHtml(item.qty)}</td>
+                        <td class="px-3 py-2.5 font-mono text-xs">${escapeHtml(item.lastDate)}</td>
+                        <td class="px-3 py-2.5 font-mono text-xs font-bold text-oil-dark">${escapeHtml(addMonths(item.lastDate, 3))}</td>
+                        <td class="px-3 py-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-bold border ${item.statusInfo.badge}">${escapeHtml(item.statusInfo.label)}</span></td>
+                        <td class="px-3 py-2.5 text-xs text-gray-700">${escapeHtml(item.inspectors)}</td>
+                        <td class="px-3 py-2.5 text-center whitespace-nowrap">
+                            <button onclick="openQRModal('${escapeHtml(item.id)}')" title="بطاقة QR" class="p-1.5 text-oil-green hover:bg-oil-light rounded-lg"><i class="fa-solid fa-qrcode"></i></button>
+                            <button onclick="editRecord('${escapeHtml(item.id)}')" title="تعديل" class="p-1.5 text-amber-600 hover:bg-amber-50 rounded-lg"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="deleteRecord('${escapeHtml(item.id)}')" title="حذف" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `).join('');
 
                 return `
                     <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-                        <button type="button" onclick="toggleStation('${stationName.replace(/'/g, "\\'")}')" class="w-full px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 text-right hover:bg-gray-50 transition">
+                        <button type="button" data-station="${escapeHtml(stationName)}" onclick="toggleStation(this.dataset.station)" class="w-full px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 text-right hover:bg-gray-50 transition">
                             <div class="flex items-center gap-3 min-w-0">
                                 <span class="w-8 h-8 rounded-lg bg-oil-light text-oil-green font-extrabold text-xs flex items-center justify-center shrink-0">${idx}</span>
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-2 flex-wrap">
-                                        <h3 class="font-extrabold text-gray-900 text-sm sm:text-base">${stationName}</h3>
-                                        <span class="font-mono text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded">${group.code}</span>
+                                        <h3 class="font-extrabold text-gray-900 text-sm sm:text-base">${escapeHtml(stationName)}</h3>
+                                        <span class="font-mono text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded">${escapeHtml(group.code)}</span>
                                     </div>
                                     <p class="text-xs text-gray-500 mt-0.5">عدد السجلات: <strong>${group.items.length}</strong> | إجمالي المطافئ: <strong class="text-oil-green">${totalQty}</strong></p>
                                 </div>
@@ -1316,19 +1149,13 @@
                                 <i class="fa-solid fa-chevron-down text-gray-400 transition-transform ${isOpen ? 'rotate-180 text-oil-green' : ''}"></i>
                             </div>
                         </button>
-
                         <div class="${isOpen ? 'block' : 'hidden'} border-t border-gray-100 bg-white overflow-x-auto fade-in">
                             <table class="w-full text-sm text-right">
                                 <thead class="bg-gray-50 text-gray-600 text-xs border-b">
                                     <tr>
-                                        <th class="px-3 py-2.5 text-center">#</th>
-                                        <th class="px-3 py-2.5">النوع والحجم</th>
-                                        <th class="px-3 py-2.5 text-center">العدد</th>
-                                        <th class="px-3 py-2.5">آخر فحص</th>
-                                        <th class="px-3 py-2.5">الفحص القادم</th>
-                                        <th class="px-3 py-2.5 text-center">الحالة</th>
-                                        <th class="px-3 py-2.5">الكادر الفاحص</th>
-                                        <th class="px-3 py-2.5 text-center">الإجراءات</th>
+                                        <th class="px-3 py-2.5 text-center">#</th><th class="px-3 py-2.5">النوع والحجم</th><th class="px-3 py-2.5 text-center">العدد</th>
+                                        <th class="px-3 py-2.5">آخر فحص</th><th class="px-3 py-2.5">الفحص القادم</th><th class="px-3 py-2.5 text-center">الحالة</th>
+                                        <th class="px-3 py-2.5">الكادر الفاحص</th><th class="px-3 py-2.5 text-center">الإجراءات</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-gray-100">${rowsHtml}</tbody>
@@ -1339,7 +1166,6 @@
             }).join('');
         }
 
-        /* ==================== INDEPENDENT SECTIONS CRUD ==================== */
         const SECTION_META = {
             gov: { title: 'المحطات الحكومية', icon: 'fa-building-shield' },
             constructed: { title: 'المحطات المشيدة', icon: 'fa-industry' },
@@ -1361,22 +1187,21 @@
             const empty = document.getElementById('section-empty');
             if (!list.length) { tbody.innerHTML = ''; empty.classList.remove('hidden'); return; }
             empty.classList.add('hidden');
-
             tbody.innerHTML = list.map((item, i) => {
                 const st = getStatusInfo(item);
                 return `
                     <tr class="hover:bg-gray-50">
                         <td class="px-3 py-2.5 text-center font-bold text-gray-500">${i + 1}</td>
-                        <td class="px-3 py-2.5"><strong>${item.name}</strong> <span class="font-mono text-xs text-gray-500">(${item.code})</span></td>
-                        <td class="px-3 py-2.5">${item.type}</td>
-                        <td class="px-3 py-2.5 font-mono text-xs">${item.lastDate}</td>
-                        <td class="px-3 py-2.5 font-mono text-xs font-bold">${addMonths(item.lastDate, 3)}</td>
-                        <td class="px-3 py-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-bold border ${st.badge}">${st.label}</span></td>
-                        <td class="px-3 py-2.5 text-xs">${item.inspectors}</td>
+                        <td class="px-3 py-2.5"><strong>${escapeHtml(item.name)}</strong> <span class="font-mono text-xs text-gray-500">(${escapeHtml(item.code)})</span></td>
+                        <td class="px-3 py-2.5">${escapeHtml(item.type)}</td>
+                        <td class="px-3 py-2.5 font-mono text-xs">${escapeHtml(item.lastDate)}</td>
+                        <td class="px-3 py-2.5 font-mono text-xs font-bold">${escapeHtml(addMonths(item.lastDate, 3))}</td>
+                        <td class="px-3 py-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-bold border ${st.badge}">${escapeHtml(st.label)}</span></td>
+                        <td class="px-3 py-2.5 text-xs">${escapeHtml(item.inspectors)}</td>
                         <td class="px-3 py-2.5 text-center whitespace-nowrap">
-                            <button onclick="openSectionQR('${item.id}')" class="p-1.5 text-oil-green hover:bg-oil-light rounded-lg"><i class="fa-solid fa-qrcode"></i></button>
-                            <button onclick="editSectionRecord('${item.id}')" class="p-1.5 text-amber-600 hover:bg-amber-50 rounded-lg"><i class="fa-solid fa-pen"></i></button>
-                            <button onclick="deleteSectionRecord('${item.id}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"><i class="fa-solid fa-trash"></i></button>
+                            <button onclick="openSectionQR('${escapeHtml(item.id)}')" class="p-1.5 text-oil-green hover:bg-oil-light rounded-lg"><i class="fa-solid fa-qrcode"></i></button>
+                            <button onclick="editSectionRecord('${escapeHtml(item.id)}')" class="p-1.5 text-amber-600 hover:bg-amber-50 rounded-lg"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="deleteSectionRecord('${escapeHtml(item.id)}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"><i class="fa-solid fa-trash"></i></button>
                         </td>
                     </tr>
                 `;
@@ -1426,18 +1251,13 @@
             };
             const list = sectionRecords[currentSectionKey] || [];
             sectionRecords[currentSectionKey] = id ? list.map(x => x.id === id ? payload : x) : [...list, payload];
-            saveStorage();
-            closeModal('section-form-modal');
-            updateKPIs();
-            renderSectionTable();
+            saveStorage(); closeModal('section-form-modal'); updateKPIs(); renderSectionTable();
         }
 
         function deleteSectionRecord(id) {
             if (!confirm('حذف هذا السجل من القسم؟')) return;
             sectionRecords[currentSectionKey] = (sectionRecords[currentSectionKey] || []).filter(x => x.id !== id);
-            saveStorage();
-            updateKPIs();
-            renderSectionTable();
+            saveStorage(); updateKPIs(); renderSectionTable();
         }
 
         async function openSectionQR(id) {
@@ -1445,12 +1265,7 @@
             if (!item) return;
             const nextDate = addMonths(item.lastDate, 3);
             const qrPayload = buildQRTargetUrl(item.code, nextDate, currentSectionKey, {
-                name: item.name,
-                type: item.type,
-                qty: item.qty || 1,
-                lastDate: item.lastDate,
-                manualStatus: item.manualStatus,
-                inspectors: item.inspectors
+                name: item.name, type: item.type, qty: item.qty || 1, lastDate: item.lastDate, manualStatus: item.manualStatus, inspectors: item.inspectors
             });
             document.getElementById('qr-station-name').textContent = item.name;
             document.getElementById('qr-code-text').textContent = item.code;
@@ -1458,29 +1273,18 @@
             document.getElementById('qr-qty-text').textContent = item.qty || 1;
             document.getElementById('qr-next-text').textContent = nextDate;
             document.getElementById('qr-link-preview').textContent = qrPayload;
-            const box = document.getElementById('qr-code-box');
-            box.innerHTML = '';
+            const box = document.getElementById('qr-code-box'); box.innerHTML = '';
             document.getElementById('qr-modal').classList.remove('hidden');
             const loaded = await loadQRScriptFallback(false);
-            if (loaded && typeof QRCode !== 'undefined') {
-                new QRCode(box, { text: qrPayload, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.M });
-            } else {
-                box.textContent = qrPayload;
-            }
+            if (loaded && typeof QRCode !== 'undefined') new QRCode(box, { text: qrPayload, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.M });
+            else box.textContent = qrPayload;
         }
 
-        /* ==================== EXTINGUISHERS CRUD ==================== */
-        function openRecordModal(id = null) {
-            document.getElementById('rec-id').value = '';
-            document.getElementById('rec-station').value = '';
-            document.getElementById('rec-code').value = '';
-            document.getElementById('rec-type').value = 'بودرة جافة ABC';
-            document.getElementById('rec-size').value = '6 كغم';
-            document.getElementById('rec-qty').value = 1;
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('rec-last-date').value = today;
-            document.getElementById('rec-manual-status').value = 'ok';
-            document.getElementById('rec-inspectors').value = '';
+        function openRecordModal() {
+            document.getElementById('rec-id').value = ''; document.getElementById('rec-station').value = ''; document.getElementById('rec-code').value = '';
+            document.getElementById('rec-type').value = 'بودرة جافة ABC'; document.getElementById('rec-size').value = '6 كغم'; document.getElementById('rec-qty').value = 1;
+            document.getElementById('rec-last-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('rec-manual-status').value = 'ok'; document.getElementById('rec-inspectors').value = '';
             previewNextDate();
             document.getElementById('record-modal-title').innerHTML = '<i class="fa-solid fa-plus-circle text-oil-gold"></i><span>إضافة محطة / مطفأة جديدة</span>';
             document.getElementById('record-modal').classList.remove('hidden');
@@ -1490,15 +1294,9 @@
             const item = records.find(r => r.id === id);
             if (!item) return;
             openRecordModal();
-            document.getElementById('rec-id').value = item.id;
-            document.getElementById('rec-station').value = item.station;
-            document.getElementById('rec-code').value = item.code;
-            document.getElementById('rec-type').value = item.type;
-            document.getElementById('rec-size').value = item.size;
-            document.getElementById('rec-qty').value = item.qty;
-            document.getElementById('rec-last-date').value = item.lastDate;
-            document.getElementById('rec-manual-status').value = item.manualStatus || 'ok';
-            document.getElementById('rec-inspectors').value = item.inspectors;
+            document.getElementById('rec-id').value = item.id; document.getElementById('rec-station').value = item.station; document.getElementById('rec-code').value = item.code;
+            document.getElementById('rec-type').value = item.type; document.getElementById('rec-size').value = item.size; document.getElementById('rec-qty').value = item.qty;
+            document.getElementById('rec-last-date').value = item.lastDate; document.getElementById('rec-manual-status').value = item.manualStatus || 'ok'; document.getElementById('rec-inspectors').value = item.inspectors;
             previewNextDate();
             document.getElementById('record-modal-title').innerHTML = '<i class="fa-solid fa-pen text-oil-gold"></i><span>تعديل سجل مطفأة</span>';
         }
@@ -1512,38 +1310,22 @@
             e.preventDefault();
             const id = document.getElementById('rec-id').value;
             const payload = {
-                id: id || String(Date.now()),
-                station: document.getElementById('rec-station').value.trim(),
-                code: document.getElementById('rec-code').value.trim().toUpperCase(),
-                type: document.getElementById('rec-type').value,
-                size: document.getElementById('rec-size').value.trim(),
-                qty: Number(document.getElementById('rec-qty').value) || 1,
-                lastDate: document.getElementById('rec-last-date').value,
-                manualStatus: document.getElementById('rec-manual-status').value,
-                inspectors: document.getElementById('rec-inspectors').value.trim()
+                id: id || String(Date.now()), station: document.getElementById('rec-station').value.trim(), code: document.getElementById('rec-code').value.trim().toUpperCase(),
+                type: document.getElementById('rec-type').value, size: document.getElementById('rec-size').value.trim(), qty: Number(document.getElementById('rec-qty').value) || 1,
+                lastDate: document.getElementById('rec-last-date').value, manualStatus: document.getElementById('rec-manual-status').value, inspectors: document.getElementById('rec-inspectors').value.trim()
             };
-
-            if (id) records = records.map(r => r.id === id ? payload : r);
-            else records.push(payload);
-
+            records = id ? records.map(r => r.id === id ? payload : r) : [...records, payload];
             expandedStations.add(payload.station);
-            saveStorage();
-            closeModal('record-modal');
-            renderStations();
+            saveStorage(); closeModal('record-modal'); renderStations();
         }
 
         function deleteRecord(id) {
             if (!confirm('هل أنت متأكد من حذف هذا السجل؟')) return;
             records = records.filter(r => r.id !== id);
-            saveStorage();
-            renderStations();
+            saveStorage(); renderStations();
         }
 
-        /* FOAM SYSTEM */
-        function openFoamModal() {
-            switchFoamTab(currentFoamTab);
-            document.getElementById('foam-modal').classList.remove('hidden');
-        }
+        function openFoamModal() { switchFoamTab(currentFoamTab); document.getElementById('foam-modal').classList.remove('hidden'); }
 
         function switchFoamTab(tab) {
             currentFoamTab = tab;
@@ -1563,26 +1345,24 @@
             const list = foamRecords.filter(f => f.category === currentFoamTab);
             const tbody = document.getElementById('foam-tbody');
             const empty = document.getElementById('foam-empty');
-
-            if (list.length === 0) { tbody.innerHTML = ''; empty.classList.remove('hidden'); return; }
+            if (!list.length) { tbody.innerHTML = ''; empty.classList.remove('hidden'); return; }
             empty.classList.add('hidden');
-
             tbody.innerHTML = list.map((f, i) => {
                 const st = getStatusInfo(f);
                 return `
                     <tr class="hover:bg-gray-50">
                         <td class="px-3 py-2.5 text-center font-bold text-gray-500">${i + 1}</td>
-                        <td class="px-3 py-2.5"><strong>${f.station}</strong> <span class="font-mono text-xs text-gray-500">(${f.code})</span></td>
-                        <td class="px-3 py-2.5">${f.capacity}</td>
-                        <td class="px-3 py-2.5">${f.pump}</td>
-                        <td class="px-3 py-2.5 font-mono text-xs">${f.lastDate}</td>
-                        <td class="px-3 py-2.5 font-mono text-xs font-bold">${addMonths(f.lastDate, 3)}</td>
-                        <td class="px-3 py-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-bold border ${st.badge}">${st.label}</span></td>
-                        <td class="px-3 py-2.5 text-xs">${f.inspectors}</td>
+                        <td class="px-3 py-2.5"><strong>${escapeHtml(f.station)}</strong> <span class="font-mono text-xs text-gray-500">(${escapeHtml(f.code)})</span></td>
+                        <td class="px-3 py-2.5">${escapeHtml(f.capacity)}</td>
+                        <td class="px-3 py-2.5">${escapeHtml(f.pump)}</td>
+                        <td class="px-3 py-2.5 font-mono text-xs">${escapeHtml(f.lastDate)}</td>
+                        <td class="px-3 py-2.5 font-mono text-xs font-bold">${escapeHtml(addMonths(f.lastDate, 3))}</td>
+                        <td class="px-3 py-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-bold border ${st.badge}">${escapeHtml(st.label)}</span></td>
+                        <td class="px-3 py-2.5 text-xs">${escapeHtml(f.inspectors)}</td>
                         <td class="px-3 py-2.5 text-center whitespace-nowrap">
-                            <button onclick="openFoamQR('${f.id}')" title="بطاقة QR" class="p-1.5 text-oil-green hover:bg-oil-light rounded-lg"><i class="fa-solid fa-qrcode"></i></button>
-                            <button onclick="editFoamRecord('${f.id}')" class="p-1.5 text-amber-600 hover:bg-amber-50 rounded-lg"><i class="fa-solid fa-pen"></i></button>
-                            <button onclick="deleteFoamRecord('${f.id}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"><i class="fa-solid fa-trash"></i></button>
+                            <button onclick="openFoamQR('${escapeHtml(f.id)}')" title="بطاقة QR" class="p-1.5 text-oil-green hover:bg-oil-light rounded-lg"><i class="fa-solid fa-qrcode"></i></button>
+                            <button onclick="editFoamRecord('${escapeHtml(f.id)}')" class="p-1.5 text-amber-600 hover:bg-amber-50 rounded-lg"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="deleteFoamRecord('${escapeHtml(f.id)}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"><i class="fa-solid fa-trash"></i></button>
                         </td>
                     </tr>
                 `;
@@ -1590,15 +1370,9 @@
         }
 
         function openFoamFormModal() {
-            document.getElementById('foam-rec-id').value = '';
-            document.getElementById('foam-category').value = currentFoamTab;
-            document.getElementById('foam-code').value = '';
-            document.getElementById('foam-station').value = '';
-            document.getElementById('foam-capacity').value = '';
-            document.getElementById('foam-pump').value = 'عاملة وممتازة';
-            document.getElementById('foam-last-date').value = new Date().toISOString().split('T')[0];
-            document.getElementById('foam-manual-status').value = 'ok';
-            document.getElementById('foam-inspectors').value = '';
+            document.getElementById('foam-rec-id').value = ''; document.getElementById('foam-category').value = currentFoamTab; document.getElementById('foam-code').value = '';
+            document.getElementById('foam-station').value = ''; document.getElementById('foam-capacity').value = ''; document.getElementById('foam-pump').value = 'عاملة وممتازة';
+            document.getElementById('foam-last-date').value = new Date().toISOString().split('T')[0]; document.getElementById('foam-manual-status').value = 'ok'; document.getElementById('foam-inspectors').value = '';
             document.getElementById('foam-form-modal').classList.remove('hidden');
         }
 
@@ -1606,45 +1380,27 @@
             const f = foamRecords.find(x => x.id === id);
             if (!f) return;
             openFoamFormModal();
-            document.getElementById('foam-rec-id').value = f.id;
-            document.getElementById('foam-category').value = f.category;
-            document.getElementById('foam-code').value = f.code;
-            document.getElementById('foam-station').value = f.station;
-            document.getElementById('foam-capacity').value = f.capacity;
-            document.getElementById('foam-pump').value = f.pump;
-            document.getElementById('foam-last-date').value = f.lastDate;
-            document.getElementById('foam-manual-status').value = f.manualStatus || 'ok';
-            document.getElementById('foam-inspectors').value = f.inspectors;
+            document.getElementById('foam-rec-id').value = f.id; document.getElementById('foam-category').value = f.category; document.getElementById('foam-code').value = f.code;
+            document.getElementById('foam-station').value = f.station; document.getElementById('foam-capacity').value = f.capacity; document.getElementById('foam-pump').value = f.pump;
+            document.getElementById('foam-last-date').value = f.lastDate; document.getElementById('foam-manual-status').value = f.manualStatus || 'ok'; document.getElementById('foam-inspectors').value = f.inspectors;
         }
 
         function saveFoamRecord(e) {
             e.preventDefault();
             const id = document.getElementById('foam-rec-id').value;
             const payload = {
-                id: id || ('f' + Date.now()),
-                category: document.getElementById('foam-category').value,
-                code: document.getElementById('foam-code').value.trim().toUpperCase(),
-                station: document.getElementById('foam-station').value.trim(),
-                capacity: document.getElementById('foam-capacity').value.trim(),
-                pump: document.getElementById('foam-pump').value.trim(),
-                lastDate: document.getElementById('foam-last-date').value,
-                manualStatus: document.getElementById('foam-manual-status').value,
-                inspectors: document.getElementById('foam-inspectors').value.trim()
+                id: id || ('f' + Date.now()), category: document.getElementById('foam-category').value, code: document.getElementById('foam-code').value.trim().toUpperCase(),
+                station: document.getElementById('foam-station').value.trim(), capacity: document.getElementById('foam-capacity').value.trim(), pump: document.getElementById('foam-pump').value.trim(),
+                lastDate: document.getElementById('foam-last-date').value, manualStatus: document.getElementById('foam-manual-status').value, inspectors: document.getElementById('foam-inspectors').value.trim()
             };
-            if (id) foamRecords = foamRecords.map(x => x.id === id ? payload : x);
-            else foamRecords.push(payload);
-            saveStorage();
-            closeModal('foam-form-modal');
-            updateKPIs();
-            switchFoamTab(payload.category);
+            foamRecords = id ? foamRecords.map(x => x.id === id ? payload : x) : [...foamRecords, payload];
+            saveStorage(); closeModal('foam-form-modal'); updateKPIs(); switchFoamTab(payload.category);
         }
 
         function deleteFoamRecord(id) {
             if (!confirm('حذف هذه المنظومة الرغوية؟')) return;
             foamRecords = foamRecords.filter(x => x.id !== id);
-            saveStorage();
-            updateKPIs();
-            renderFoamTable();
+            saveStorage(); updateKPIs(); renderFoamTable();
         }
 
         async function openFoamQR(id) {
@@ -1652,34 +1408,19 @@
             if (!item) return;
             const nextDate = addMonths(item.lastDate, 3);
             const qrPayload = buildQRTargetUrl(item.code, nextDate, 'foam', {
-                name: item.station,
-                type: `منظومة رغوية — ${item.capacity} (${item.pump})`,
-                qty: 1,
-                lastDate: item.lastDate,
-                manualStatus: item.manualStatus,
-                inspectors: item.inspectors
+                name: item.station, type: `منظومة رغوية — ${item.capacity} (${item.pump})`, qty: 1, lastDate: item.lastDate, manualStatus: item.manualStatus, inspectors: item.inspectors
             });
-            document.getElementById('qr-station-name').textContent = item.station;
-            document.getElementById('qr-code-text').textContent = item.code;
-            document.getElementById('qr-type-text').textContent = `منظومة رغوية (${item.capacity})`;
-            document.getElementById('qr-qty-text').textContent = 1;
-            document.getElementById('qr-next-text').textContent = nextDate;
-            document.getElementById('qr-link-preview').textContent = qrPayload;
-            const box = document.getElementById('qr-code-box');
-            box.innerHTML = '';
+            document.getElementById('qr-station-name').textContent = item.station; document.getElementById('qr-code-text').textContent = item.code;
+            document.getElementById('qr-type-text').textContent = `منظومة رغوية (${item.capacity})`; document.getElementById('qr-qty-text').textContent = 1;
+            document.getElementById('qr-next-text').textContent = nextDate; document.getElementById('qr-link-preview').textContent = qrPayload;
+            const box = document.getElementById('qr-code-box'); box.innerHTML = '';
             document.getElementById('qr-modal').classList.remove('hidden');
             const loaded = await loadQRScriptFallback(false);
-            if (loaded && typeof QRCode !== 'undefined') {
-                new QRCode(box, { text: qrPayload, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.M });
-            } else {
-                box.textContent = qrPayload;
-            }
+            if (loaded && typeof QRCode !== 'undefined') new QRCode(box, { text: qrPayload, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.M });
+            else box.textContent = qrPayload;
         }
 
-        /* ==================== QR QUICK INSPECT & ADMIN EDIT ==================== */
-        let activeQRTarget = null;
-        let qriPinMode = 'edit';
-        let qrAdminUnlocked = false;
+        let activeQRTarget = null, qrAdminUnlocked = false;
 
         function getQRTargetItem(target) {
             if (!target) return null;
@@ -1693,8 +1434,6 @@
         function openQRInspectModal(target) {
             activeQRTarget = target;
             qrAdminUnlocked = false;
-            qriPinMode = 'edit';
-            document.getElementById('qri-pin-label').textContent = 'أدخل رمز الإدارة للتعديل (الافتراضي: 2026)';
             document.getElementById('qri-pin-box').classList.add('hidden');
             document.getElementById('qri-edit-form').classList.add('hidden');
             document.getElementById('qri-pin-input').value = '';
@@ -1704,41 +1443,40 @@
             if (!item) return;
 
             const title = target.kind === 'section' ? item.name : item.station;
-            const typeLabel = target.kind === 'ext'
-                ? `${item.type} — ${item.size}`
-                : (target.kind === 'foam' ? `منظومة رغوية — ${item.capacity} (${item.pump || ''})` : item.type);
+            const typeLabel = target.kind === 'ext' ? `${item.type} — ${item.size}` : (target.kind === 'foam' ? `منظومة رغوية — ${item.capacity} (${item.pump || ''})` : item.type);
             const qtyLabel = target.kind === 'foam' ? 1 : (item.qty || 1);
-
             const st = getStatusInfo(item);
             const nextDate = addMonths(item.lastDate, 3);
+
             document.getElementById('qri-details').innerHTML = `
                 <div class="flex justify-between items-center gap-2">
-                    <strong class="text-oil-dark text-base">${title}</strong>
-                    <span class="px-2 py-0.5 rounded-full text-xs font-bold border ${st.badge}">${st.label}</span>
+                    <strong class="text-oil-dark text-base">${escapeHtml(title)}</strong>
+                    <span class="px-2 py-0.5 rounded-full text-xs font-bold border ${st.badge}">${escapeHtml(st.label)}</span>
                 </div>
-                <p class="text-xs text-gray-600">الكود: <strong class="font-mono text-oil-green">${item.code}</strong> | النوع: <strong>${typeLabel}</strong> | العدد: <strong>${qtyLabel}</strong></p>
-                <p class="text-xs text-gray-600">آخر فحص: <strong class="font-mono">${item.lastDate}</strong> | الفحص القادم: <strong class="font-mono text-oil-dark">${nextDate}</strong></p>
-                <p class="text-xs text-gray-600">الكادر الفاحص: <strong>${item.inspectors}</strong></p>
+                <p class="text-xs text-gray-600">الكود: <strong class="font-mono text-oil-green">${escapeHtml(item.code)}</strong> | النوع: <strong>${escapeHtml(typeLabel)}</strong> | العدد: <strong>${escapeHtml(qtyLabel)}</strong></p>
+                <p class="text-xs text-gray-600">آخر فحص: <strong class="font-mono">${escapeHtml(item.lastDate)}</strong> | الفحص القادم: <strong class="font-mono text-oil-dark">${escapeHtml(nextDate)}</strong></p>
+                <p class="text-xs text-gray-600">الكادر الفاحص: <strong>${escapeHtml(item.inspectors)}</strong></p>
+                ${!subscriptionActive ? `<p class="text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2 mt-2">الاشتراك السنوي غير ساري — التعديل والتجديد متوقفان (العرض فقط).</p>` : ''}
             `;
+
+            const actionsEl = document.getElementById('qri-actions');
+            if (actionsEl) actionsEl.classList.toggle('hidden', !subscriptionActive);
+
             document.getElementById('qr-inspect-modal').classList.remove('hidden');
         }
 
         function toggleQRAdminPinBox() {
-            qriPinMode = 'edit';
-            document.getElementById('qri-pin-label').textContent = 'أدخل رمز الإدارة للتعديل (الافتراضي: 2026)';
+            if (!subscriptionActive) return;
             document.getElementById('qri-pin-error').classList.add('hidden');
-            const box = document.getElementById('qri-pin-box');
-            box.classList.remove('hidden');
+            document.getElementById('qri-pin-box').classList.remove('hidden');
             setTimeout(() => document.getElementById('qri-pin-input').focus(), 80);
         }
 
         function verifyQRAdminPin() {
+            if (!subscriptionActive) return;
             const expected = localStorage.getItem(BRAND_PIN_KEY) || '2026';
             const entered = document.getElementById('qri-pin-input').value.trim();
-            if (entered !== expected) {
-                document.getElementById('qri-pin-error').classList.remove('hidden');
-                return;
-            }
+            if (entered !== expected) { document.getElementById('qri-pin-error').classList.remove('hidden'); return; }
             document.getElementById('qri-pin-error').classList.add('hidden');
             document.getElementById('qri-pin-box').classList.add('hidden');
             qrAdminUnlocked = true;
@@ -1749,7 +1487,6 @@
             if (!activeQRTarget) return;
             const item = getQRTargetItem(activeQRTarget);
             if (!item) return;
-
             document.getElementById('qri-name').value = activeQRTarget.kind === 'section' ? item.name : item.station;
             document.getElementById('qri-code').value = item.code;
             document.getElementById('qri-type').value = activeQRTarget.kind === 'ext' ? item.type : (activeQRTarget.kind === 'foam' ? item.capacity : item.type);
@@ -1762,7 +1499,7 @@
 
         function saveQRAdminEdit(e) {
             e.preventDefault();
-            if (!activeQRTarget) return;
+            if (!subscriptionActive || !activeQRTarget || !qrAdminUnlocked) return;
             const nameVal = document.getElementById('qri-name').value.trim();
             const codeVal = document.getElementById('qri-code').value.trim().toUpperCase();
             const typeVal = document.getElementById('qri-type').value.trim();
@@ -1771,100 +1508,57 @@
             const statusVal = document.getElementById('qri-status').value;
             const inspVal = document.getElementById('qri-inspectors').value.trim();
 
-            if (activeQRTarget.kind === 'ext') {
-                records = records.map(r => r.id === activeQRTarget.id ? { ...r, station: nameVal, code: codeVal, type: typeVal, qty: qtyVal, lastDate: lastVal, manualStatus: statusVal, inspectors: inspVal } : r);
-            } else if (activeQRTarget.kind === 'foam') {
-                foamRecords = foamRecords.map(f => f.id === activeQRTarget.id ? { ...f, station: nameVal, code: codeVal, capacity: typeVal, lastDate: lastVal, manualStatus: statusVal, inspectors: inspVal } : f);
-            } else if (activeQRTarget.kind === 'section') {
-                const list = sectionRecords[activeQRTarget.secKey] || [];
-                sectionRecords[activeQRTarget.secKey] = list.map(s => s.id === activeQRTarget.id ? { ...s, name: nameVal, code: codeVal, type: typeVal, qty: qtyVal, lastDate: lastVal, manualStatus: statusVal, inspectors: inspVal } : s);
-            } else if (activeQRTarget.kind === 'packed') {
-                qrPackedFallbackItem = { ...qrPackedFallbackItem, station: nameVal, code: codeVal, type: typeVal, qty: qtyVal, lastDate: lastVal, manualStatus: statusVal, inspectors: inspVal };
-            }
+            if (activeQRTarget.kind === 'ext') records = records.map(r => r.id === activeQRTarget.id ? { ...r, station: nameVal, code: codeVal, type: typeVal, qty: qtyVal, lastDate: lastVal, manualStatus: statusVal, inspectors: inspVal } : r);
+            else if (activeQRTarget.kind === 'foam') foamRecords = foamRecords.map(f => f.id === activeQRTarget.id ? { ...f, station: nameVal, code: codeVal, capacity: typeVal, lastDate: lastVal, manualStatus: statusVal, inspectors: inspVal } : f);
+            else if (activeQRTarget.kind === 'section') sectionRecords[activeQRTarget.secKey] = (sectionRecords[activeQRTarget.secKey] || []).map(s => s.id === activeQRTarget.id ? { ...s, name: nameVal, code: codeVal, type: typeVal, qty: qtyVal, lastDate: lastVal, manualStatus: statusVal, inspectors: inspVal } : s);
+            else if (activeQRTarget.kind === 'packed') qrPackedFallbackItem = { ...qrPackedFallbackItem, station: nameVal, code: codeVal, type: typeVal, qty: qtyVal, lastDate: lastVal, manualStatus: statusVal, inspectors: inspVal };
 
             saveStorage();
-            if (!qrStationOnlyMode) {
-                renderStations();
-                updateKPIs();
-            } else {
-                renderQRStationOnlyCard({ kind: activeQRTarget.kind, item: getQRTargetItem(activeQRTarget) });
-            }
+            if (!qrStationOnlyMode) { renderStations(); updateKPIs(); }
+            else renderQRStationOnlyCard({ kind: activeQRTarget.kind, item: getQRTargetItem(activeQRTarget) });
             openQRInspectModal(activeQRTarget);
         }
 
         function quickRenewInspection() {
-            if (!activeQRTarget) return;
-            const editFormVisible = !document.getElementById('qri-edit-form').classList.contains('hidden');
-            if (!qrAdminUnlocked && !editFormVisible) {
-                toggleQRAdminPinBox();
-                return;
-            }
+            if (!subscriptionActive || !activeQRTarget) return;
+            if (!qrAdminUnlocked) { toggleQRAdminPinBox(); return; }
             const today = new Date().toISOString().split('T')[0];
-            if (activeQRTarget.kind === 'ext') {
-                records = records.map(r => r.id === activeQRTarget.id ? { ...r, lastDate: today, manualStatus: 'ok' } : r);
-            } else if (activeQRTarget.kind === 'foam') {
-                foamRecords = foamRecords.map(f => f.id === activeQRTarget.id ? { ...f, lastDate: today, manualStatus: 'ok' } : f);
-            } else if (activeQRTarget.kind === 'section') {
-                const list = sectionRecords[activeQRTarget.secKey] || [];
-                sectionRecords[activeQRTarget.secKey] = list.map(s => s.id === activeQRTarget.id ? { ...s, lastDate: today, manualStatus: 'ok' } : s);
-            } else if (activeQRTarget.kind === 'packed') {
-                qrPackedFallbackItem = { ...qrPackedFallbackItem, lastDate: today, manualStatus: 'ok' };
-            }
+            if (activeQRTarget.kind === 'ext') records = records.map(r => r.id === activeQRTarget.id ? { ...r, lastDate: today, manualStatus: 'ok' } : r);
+            else if (activeQRTarget.kind === 'foam') foamRecords = foamRecords.map(f => f.id === activeQRTarget.id ? { ...f, lastDate: today, manualStatus: 'ok' } : f);
+            else if (activeQRTarget.kind === 'section') sectionRecords[activeQRTarget.secKey] = (sectionRecords[activeQRTarget.secKey] || []).map(s => s.id === activeQRTarget.id ? { ...s, lastDate: today, manualStatus: 'ok' } : s);
+            else if (activeQRTarget.kind === 'packed') qrPackedFallbackItem = { ...qrPackedFallbackItem, lastDate: today, manualStatus: 'ok' };
+
             saveStorage();
-            if (!qrStationOnlyMode) {
-                renderStations();
-                updateKPIs();
-            } else {
-                renderQRStationOnlyCard({ kind: activeQRTarget.kind, item: getQRTargetItem(activeQRTarget) });
-            }
+            if (!qrStationOnlyMode) { renderStations(); updateKPIs(); }
+            else renderQRStationOnlyCard({ kind: activeQRTarget.kind, item: getQRTargetItem(activeQRTarget) });
             openQRInspectModal(activeQRTarget);
         }
 
-        /* QR & PRINT */
         function buildStationQRUrl(item, nextDate) {
-            return buildQRTargetUrl(item.code, nextDate, 'ext', {
-                name: item.station,
-                type: `${item.type} — ${item.size}`,
-                qty: item.qty,
-                lastDate: item.lastDate,
-                manualStatus: item.manualStatus,
-                inspectors: item.inspectors
-            });
+            return buildQRTargetUrl(item.code, nextDate, 'ext', { name: item.station, type: `${item.type} — ${item.size}`, qty: item.qty, lastDate: item.lastDate, manualStatus: item.manualStatus, inspectors: item.inspectors });
         }
 
         async function openQRModal(id, forceRetry = false) {
             const item = records.find(r => r.id === id);
             if (!item) return;
             activeQRRecordId = id;
-
             const nextDate = addMonths(item.lastDate, 3);
             const qrPayload = buildStationQRUrl(item, nextDate);
-
-            document.getElementById('qr-station-name').textContent = item.station;
-            document.getElementById('qr-code-text').textContent = item.code;
-            document.getElementById('qr-type-text').textContent = `${item.type} (${item.size})`;
-            document.getElementById('qr-qty-text').textContent = item.qty;
-            document.getElementById('qr-next-text').textContent = nextDate;
-            document.getElementById('qr-link-preview').textContent = qrPayload;
-
+            document.getElementById('qr-station-name').textContent = item.station; document.getElementById('qr-code-text').textContent = item.code;
+            document.getElementById('qr-type-text').textContent = `${item.type} (${item.size})`; document.getElementById('qr-qty-text').textContent = item.qty;
+            document.getElementById('qr-next-text').textContent = nextDate; document.getElementById('qr-link-preview').textContent = qrPayload;
             const box = document.getElementById('qr-code-box');
             box.innerHTML = `<div class="text-xs text-gray-600 font-bold py-6 flex items-center gap-2"><i class="fa-solid fa-spinner fa-spin text-oil-green"></i><span>جاري تحميل وتوليد رمز QR...</span></div>`;
             document.getElementById('qr-modal').classList.remove('hidden');
-
             const loaded = await loadQRScriptFallback(forceRetry);
             if (activeQRRecordId !== id) return;
-
             box.innerHTML = '';
             if (!loaded || typeof QRCode === 'undefined') {
-                box.innerHTML = `<div class="bg-red-50 border border-red-200 rounded-xl p-3 text-xs space-y-2 w-full"><p class="font-extrabold text-red-700"><i class="fa-solid fa-wifi ml-1"></i>تعذر تحميل مكتبة QR</p><p class="text-gray-700 font-mono text-[10px] bg-white border rounded px-2 py-1 break-all">${qrPayload}</p><button type="button" onclick="openQRModal('${item.id}', true)" class="px-3 py-1.5 bg-oil-green text-white rounded-lg font-bold text-[11px]">إعادة المحاولة</button></div>`;
+                box.innerHTML = `<div class="bg-red-50 border border-red-200 rounded-xl p-3 text-xs space-y-2 w-full"><p class="font-extrabold text-red-700"><i class="fa-solid fa-wifi ml-1"></i>تعذر تحميل مكتبة QR</p><p class="text-gray-700 font-mono text-[10px] bg-white border rounded px-2 py-1 break-all">${escapeHtml(qrPayload)}</p><button type="button" onclick="openQRModal('${escapeHtml(item.id)}', true)" class="px-3 py-1.5 bg-oil-green text-white rounded-lg font-bold text-[11px]">إعادة المحاولة</button></div>`;
                 return;
             }
-
-            try {
-                new QRCode(box, { text: qrPayload, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.M });
-            } catch (_) {
-                box.innerHTML = '<p class="text-xs text-red-700 font-bold py-4">تعذر رسم رمز QR لهذا السجل.</p>';
-            }
+            try { new QRCode(box, { text: qrPayload, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.M }); }
+            catch (_) { box.innerHTML = '<p class="text-xs text-red-700 font-bold py-4">تعذر رسم رمز QR لهذا السجل.</p>'; }
         }
 
         function triggerPrint(modeClass) {
@@ -1879,55 +1573,28 @@
             const canvas = box?.querySelector('canvas');
             if (canvas && !box.querySelector('img.qr-print-img')) {
                 const img = document.createElement('img');
-                img.src = canvas.toDataURL('image/png');
-                img.alt = 'QR';
-                img.className = 'qr-print-img mx-auto w-[180px] h-[180px]';
-                canvas.classList.add('hidden');
-                box.appendChild(img);
+                img.src = canvas.toDataURL('image/png'); img.alt = 'QR'; img.className = 'qr-print-img mx-auto w-[180px] h-[180px]';
+                canvas.classList.add('hidden'); box.appendChild(img);
             }
             triggerPrint('printing-qr');
-            setTimeout(() => {
-                box?.querySelector('img.qr-print-img')?.remove();
-                box?.querySelector('canvas')?.classList.remove('hidden');
-            }, 600);
+            setTimeout(() => { box?.querySelector('img.qr-print-img')?.remove(); box?.querySelector('canvas')?.classList.remove('hidden'); }, 600);
         }
 
         async function printScannedStationQR() {
             const item = getQRTargetItem(activeQRTarget);
             if (!item) return;
-
             const title = activeQRTarget?.kind === 'section' ? item.name : item.station;
-            const typeText = activeQRTarget?.kind === 'ext'
-                ? `${item.type} — ${item.size}`
-                : (activeQRTarget?.kind === 'foam' ? `منظومة رغوية — ${item.capacity}` : item.type);
+            const typeText = activeQRTarget?.kind === 'ext' ? `${item.type} — ${item.size}` : (activeQRTarget?.kind === 'foam' ? `منظومة رغوية — ${item.capacity}` : item.type);
             const nextDate = addMonths(item.lastDate, 3);
-            const qrPayload = buildQRTargetUrl(item.code, nextDate, activeQRTarget?.kind || 'ext', {
-                name: title,
-                type: typeText,
-                qty: item.qty || 1,
-                lastDate: item.lastDate,
-                manualStatus: item.manualStatus,
-                inspectors: item.inspectors
-            });
-
-            document.getElementById('qr-station-name').textContent = title;
-            document.getElementById('qr-code-text').textContent = item.code;
-            document.getElementById('qr-type-text').textContent = typeText;
-            document.getElementById('qr-qty-text').textContent = item.qty || 1;
-            document.getElementById('qr-next-text').textContent = nextDate;
-            document.getElementById('qr-link-preview').textContent = qrPayload;
-
-            const box = document.getElementById('qr-code-box');
-            box.innerHTML = '';
+            const qrPayload = buildQRTargetUrl(item.code, nextDate, activeQRTarget?.kind || 'ext', { name: title, type: typeText, qty: item.qty || 1, lastDate: item.lastDate, manualStatus: item.manualStatus, inspectors: item.inspectors });
+            document.getElementById('qr-station-name').textContent = title; document.getElementById('qr-code-text').textContent = item.code;
+            document.getElementById('qr-type-text').textContent = typeText; document.getElementById('qr-qty-text').textContent = item.qty || 1;
+            document.getElementById('qr-next-text').textContent = nextDate; document.getElementById('qr-link-preview').textContent = qrPayload;
+            const box = document.getElementById('qr-code-box'); box.innerHTML = '';
             document.getElementById('qr-modal').classList.remove('hidden');
-
             const loaded = await loadQRScriptFallback(false);
-            if (loaded && typeof QRCode !== 'undefined') {
-                new QRCode(box, { text: qrPayload, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.M });
-            } else {
-                box.textContent = qrPayload;
-            }
-
+            if (loaded && typeof QRCode !== 'undefined') new QRCode(box, { text: qrPayload, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.M });
+            else box.textContent = qrPayload;
             setTimeout(() => printQR(), 150);
         }
 
@@ -1936,8 +1603,8 @@
             const area = document.getElementById('printable-report-area');
             area.innerHTML = `
                 <div style="direction:rtl;font-family:Cairo,sans-serif;">
-                    <h2 style="text-align:center;color:#0b5d3b;margin-bottom:4px;">${cfg.title}</h2>
-                    <p style="text-align:center;font-size:13px;color:#555;margin-bottom:16px;">${cfg.sub} (${new Date().toLocaleDateString('ar-IQ')})</p>
+                    <h2 style="text-align:center;color:#0b5d3b;margin-bottom:4px;">${escapeHtml(cfg.title)}</h2>
+                    <p style="text-align:center;font-size:13px;color:#555;margin-bottom:16px;">${escapeHtml(cfg.sub)} (${escapeHtml(new Date().toLocaleDateString('ar-IQ'))})</p>
                     <table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:12px;">
                         <thead style="background:#0b5d3b;color:#fff;">
                             <tr><th>#</th><th>المحطة</th><th>الكود</th><th>النوع والحجم</th><th>العدد</th><th>آخر فحص</th><th>الفحص القادم</th><th>الحالة</th><th>الكادر</th></tr>
@@ -1945,9 +1612,9 @@
                         <tbody>
                             ${records.map((r, i) => `
                                 <tr>
-                                    <td>${i + 1}</td><td>${r.station}</td><td>${r.code}</td><td>${r.type} (${r.size})</td>
-                                    <td>${r.qty}</td><td>${r.lastDate}</td><td>${addMonths(r.lastDate, 3)}</td>
-                                    <td>${getStatusInfo(r).label}</td><td>${r.inspectors}</td>
+                                    <td>${i + 1}</td><td>${escapeHtml(r.station)}</td><td>${escapeHtml(r.code)}</td><td>${escapeHtml(r.type)} (${escapeHtml(r.size)})</td>
+                                    <td>${escapeHtml(r.qty)}</td><td>${escapeHtml(r.lastDate)}</td><td>${escapeHtml(addMonths(r.lastDate, 3))}</td>
+                                    <td>${escapeHtml(getStatusInfo(r).label)}</td><td>${escapeHtml(r.inspectors)}</td>
                                 </tr>
                             `).join('')}
                         </tbody>
@@ -1970,8 +1637,8 @@
                         <tbody>
                             ${foamRecords.filter(f => f.category === currentFoamTab).map((f, i) => `
                                 <tr>
-                                    <td>${i + 1}</td><td>${f.station}</td><td>${f.code}</td><td>${f.capacity}</td>
-                                    <td>${f.pump}</td><td>${f.lastDate}</td><td>${addMonths(f.lastDate, 3)}</td><td>${getStatusInfo(f).label}</td>
+                                    <td>${i + 1}</td><td>${escapeHtml(f.station)}</td><td>${escapeHtml(f.code)}</td><td>${escapeHtml(f.capacity)}</td>
+                                    <td>${escapeHtml(f.pump)}</td><td>${escapeHtml(f.lastDate)}</td><td>${escapeHtml(addMonths(f.lastDate, 3))}</td><td>${escapeHtml(getStatusInfo(f).label)}</td>
                                 </tr>
                             `).join('')}
                         </tbody>
@@ -1991,27 +1658,15 @@
                 if (pinInp) pinInp.value = '';
             }
             document.getElementById(id).classList.add('hidden');
-            if (id === 'qr-inspect-modal' && qrStationOnlyMode) {
-                document.querySelector('main')?.classList.add('hidden');
-            }
+            if (id === 'qr-inspect-modal' && qrStationOnlyMode) document.querySelector('main')?.classList.add('hidden');
         }
 
         function clearScannedStationFilter() {
-            activeScannedCode = null;
-            activeScannedStation = null;
-            scannedNotFound = false;
-
-            const searchInput = document.getElementById('search-input');
-            const stationSelect = document.getElementById('filter-station');
-            const banner = document.getElementById('qr-scan-banner');
-
-            if (searchInput) searchInput.value = '';
-            if (stationSelect) stationSelect.value = 'all';
-            if (banner) banner.classList.add('hidden');
-
-            const cleanUrl = `${location.origin}${location.pathname}`;
-            window.history.replaceState({}, '', cleanUrl);
-
+            activeScannedCode = null; activeScannedStation = null; scannedNotFound = false;
+            document.getElementById('search-input').value = '';
+            document.getElementById('filter-station').value = 'all';
+            document.getElementById('qr-scan-banner')?.classList.add('hidden');
+            window.history.replaceState({}, '', `${location.origin}${location.pathname}`);
             expandedStations.clear();
             renderStations();
         }
@@ -2023,9 +1678,7 @@
             const packedData = decodeStationData(params.get('d'));
 
             if (!rawCode && !packedData) {
-                activeScannedCode = null;
-                activeScannedStation = null;
-                scannedNotFound = false;
+                activeScannedCode = null; activeScannedStation = null; scannedNotFound = false;
                 document.getElementById('qr-scan-banner')?.classList.add('hidden');
                 return false;
             }
@@ -2039,41 +1692,39 @@
             for (const key of secKeys) {
                 const hit = (sectionRecords[key] || []).find(x => (x.code || '').trim().toUpperCase() === codeToUse);
                 if (hit) {
+                    activeQRTarget = { kind: 'section', secKey: key, id: hit.id };
                     renderQRStationOnlyCard({ kind: 'section', item: hit });
-                    openQRInspectModal({ kind: 'section', secKey: key, id: hit.id });
+                    if (subscriptionActive) openQRInspectModal(activeQRTarget);
                     return true;
                 }
             }
 
             const foamHit = foamRecords.find(f => (f.code || '').trim().toUpperCase() === codeToUse);
             if (foamHit) {
+                activeQRTarget = { kind: 'foam', id: foamHit.id };
                 renderQRStationOnlyCard({ kind: 'foam', item: foamHit });
-                openQRInspectModal({ kind: 'foam', id: foamHit.id });
+                if (subscriptionActive) openQRInspectModal(activeQRTarget);
                 return true;
             }
 
             const match = records.find(r => (r.code || '').trim().toUpperCase() === codeToUse) || null;
             if (match) {
                 activeScannedStation = match.station;
+                activeQRTarget = { kind: 'ext', id: match.id };
                 renderQRStationOnlyCard({ kind: 'ext', item: match });
-                openQRInspectModal({ kind: 'ext', id: match.id });
+                if (subscriptionActive) openQRInspectModal(activeQRTarget);
                 return true;
             }
 
             if (packedData && (packedData.n || packedData.t || packedData.l)) {
                 qrPackedFallbackItem = {
-                    id: 'packed',
-                    station: packedData.n || `محطة ${codeToUse}`,
-                    name: packedData.n || `محطة ${codeToUse}`,
-                    code: codeToUse,
-                    type: packedData.t || 'مطفأة / منظومة',
-                    qty: Number(packedData.q) || 1,
-                    lastDate: packedData.l || params.get('next') || '',
-                    manualStatus: packedData.s || 'ok',
-                    inspectors: packedData.i || 'غير محدد'
+                    id: 'packed', station: packedData.n || `محطة ${codeToUse}`, name: packedData.n || `محطة ${codeToUse}`,
+                    code: codeToUse, type: packedData.t || 'مطفأة / منظومة', qty: Number(packedData.q) || 1,
+                    lastDate: packedData.l || params.get('next') || '', manualStatus: packedData.s || 'ok', inspectors: packedData.i || 'غير محدد'
                 };
+                activeQRTarget = { kind: 'packed', id: 'packed' };
                 renderQRStationOnlyCard({ kind: 'packed', item: qrPackedFallbackItem });
-                openQRInspectModal({ kind: 'packed', id: 'packed' });
+                if (subscriptionActive) openQRInspectModal(activeQRTarget);
                 return true;
             }
 
@@ -2086,7 +1737,6 @@
             document.querySelector('header')?.classList.add('hidden');
             document.querySelector('main')?.classList.add('hidden');
             document.querySelector('footer')?.classList.add('hidden');
-
             let shell = document.getElementById('qr-station-only-shell');
             if (!shell) {
                 shell = document.createElement('div');
@@ -2100,7 +1750,7 @@
                     <div class="bg-oil-green text-white px-5 py-3.5 flex items-center justify-between">
                         <div>
                             <h2 class="font-extrabold text-base">بطاقة المحطة الممسوحة (QR)</h2>
-                            <p class="text-xs text-green-100 font-mono">${code}</p>
+                            <p class="text-xs text-green-100 font-mono">${escapeHtml(code)}</p>
                         </div>
                         <span class="bg-oil-gold text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">عرض محطة فقط</span>
                     </div>
@@ -2113,46 +1763,44 @@
             const body = document.getElementById('qr-station-only-body');
             if (!body) return;
             if (info.kind === 'not_found') {
-                body.innerHTML = `
-                    <div class="bg-red-50 border border-red-200 rounded-xl p-4 text-center space-y-2">
-                        <p class="font-extrabold text-red-700">الكود (${info.code}) غير موجود في السجلات</p>
-                        <p class="text-xs text-gray-600">هذا الرابط مخصص لعرض المحطة الممسوحة فقط.</p>
-                    </div>
-                `;
+                body.innerHTML = `<div class="bg-red-50 border border-red-200 rounded-xl p-4 text-center space-y-2"><p class="font-extrabold text-red-700">الكود (${escapeHtml(info.code)}) غير موجود في السجلات</p><p class="text-xs text-gray-600">هذا الرابط مخصص لعرض المحطة الممسوحة فقط.</p></div>`;
                 return;
             }
             const item = info.item;
             const title = info.kind === 'section' ? item.name : item.station;
-            const typeText = info.kind === 'ext'
-                ? `${item.type} — ${item.size}`
-                : (info.kind === 'foam' ? `منظومة رغوية — ${item.capacity}` : item.type);
+            const typeText = info.kind === 'ext' ? `${item.type} — ${item.size}` : (info.kind === 'foam' ? `منظومة رغوية — ${item.capacity}` : item.type);
             const nextDate = addMonths(item.lastDate, 3);
             const st = getStatusInfo(item);
             body.innerHTML = `
                 <div class="flex items-center justify-between gap-2">
-                    <strong class="text-base text-oil-dark">${title}</strong>
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${st.badge}">${st.label}</span>
+                    <strong class="text-base text-oil-dark">${escapeHtml(title)}</strong>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${st.badge}">${escapeHtml(st.label)}</span>
                 </div>
-                <p class="text-xs">النوع: <strong>${typeText}</strong> | العدد: <strong>${item.qty || 1}</strong></p>
-                <p class="text-xs">آخر فحص: <strong class="font-mono">${item.lastDate}</strong> | الفحص القادم: <strong class="font-mono text-oil-dark">${nextDate}</strong></p>
-                <p class="text-xs">الكادر الفاحص: <strong>${item.inspectors}</strong></p>
-                <button type="button" onclick="openQRInspectModal(activeQRTarget)" class="w-full mt-2 py-2.5 bg-oil-green hover:bg-oil-dark text-white font-bold rounded-xl text-xs">
-                    فتح نافذة الفحص والتعديل الإداري
-                </button>
-                <button type="button" onclick="printScannedStationQR()" class="w-full mt-2 py-2.5 bg-oil-gold hover:bg-oil-goldHover text-white font-bold rounded-xl text-xs">
-                    <i class="fa-solid fa-print ml-1"></i>طباعة بطاقة QR للمحطة
-                </button>
+                <p class="text-xs">النوع: <strong>${escapeHtml(typeText)}</strong> | العدد: <strong>${escapeHtml(item.qty || 1)}</strong></p>
+                <p class="text-xs">آخر فحص: <strong class="font-mono">${escapeHtml(item.lastDate)}</strong> | الفحص القادم: <strong class="font-mono text-oil-dark">${escapeHtml(nextDate)}</strong></p>
+                <p class="text-xs">الكادر الفاحص: <strong>${escapeHtml(item.inspectors)}</strong></p>
+                ${subscriptionActive ? `
+                    <button type="button" onclick="openQRInspectModal(activeQRTarget)" class="w-full mt-2 py-2.5 bg-oil-green hover:bg-oil-dark text-white font-bold rounded-xl text-xs">فتح نافذة الفحص والتعديل الإداري</button>
+                    <button type="button" onclick="printScannedStationQR()" class="w-full mt-2 py-2.5 bg-oil-gold hover:bg-oil-goldHover text-white font-bold rounded-xl text-xs"><i class="fa-solid fa-print ml-1"></i>طباعة بطاقة QR للمحطة</button>
+                ` : `<div class="bg-red-50 border border-red-200 rounded-xl p-3 text-xs font-bold text-red-700 text-center">الاشتراك السنوي منتهي — التعديل والتجديد متوقفان.</div>`}
             `;
         }
 
         async function bootApp(forceRetry = false) {
             applyBrandConfig();
-            const isStationOnly = applyScannedStationFilter();
-            if (isStationOnly) {
+            const params = new URLSearchParams(location.search);
+            const hasStationParam = Boolean((params.get('station') || '').trim() || params.get('d'));
+            if (hasStationParam) {
+                qrStationOnlyMode = true;
+                activateQRStationOnlyUI((params.get('station') || 'QR').toUpperCase());
+            }
+
+            const ok = await verifyRemoteSubscription();
+            if (hasStationParam) {
+                applyScannedStationFilter();
                 loadQRScriptFallback(forceRetry);
                 return;
             }
-            const ok = await verifyRemoteSubscription();
             if (!ok) return;
             loadQRScriptFallback(forceRetry);
             renderStations();
