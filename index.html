@@ -47,6 +47,29 @@
             body.printing-foam #printable-foam-area {
                 display: block !important; position: absolute; left: 0; top: 0; width: 100%; padding: 16px; background: #fff;
             }
+            body.printing-inventory #printable-inventory-area,
+            body.printing-inventory #printable-inventory-area * { visibility: visible; }
+            body.printing-inventory #printable-inventory-area {
+                display: block !important; position: absolute; left: 0; top: 0; width: 100%; padding: 16px; background: #fff;
+            }
+            body.printing-form #printable-form-area,
+            body.printing-form #printable-form-area * { visibility: visible; }
+            body.printing-form #printable-form-area {
+                display: block !important; position: absolute; left: 0; top: 0; width: 100%; padding: 14px; background: #fff;
+            }
+            body.printing-form #printable-form-area table { font-size: 13px !important; }
+            body.printing-form #printable-form-area th,
+            body.printing-form #printable-form-area td { padding: 7px 8px !important; line-height: 1.55 !important; }
+            body.printing-report #printable-report-area table,
+            body.printing-foam #printable-foam-area table,
+            body.printing-inventory #printable-inventory-area table { font-size: 13.5px !important; }
+            body.printing-report #printable-report-area th,
+            body.printing-report #printable-report-area td,
+            body.printing-foam #printable-foam-area th,
+            body.printing-foam #printable-foam-area td,
+            body.printing-inventory #printable-inventory-area th,
+            body.printing-inventory #printable-inventory-area td { padding: 7px 8px !important; line-height: 1.55 !important; }
+
             body.printing-qr #qr-modal,
             body.printing-qr #qr-modal * { visibility: visible; }
             body.printing-qr #qr-modal {
@@ -78,6 +101,19 @@
 
     <header class="bg-[#0b5d3b] text-white shadow-lg border-b-4 border-oil-gold no-print">
         <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- الشعار والعنوان على اليمين -->
+            <div class="flex items-center gap-3 text-right">
+                <div class="w-11 h-11 rounded-xl bg-emerald-950/60 border border-oil-gold/70 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-fire-extinguisher text-xl text-oil-gold"></i>
+                </div>
+                <div>
+                    <h1 id="header-title" class="text-lg sm:text-xl font-black leading-tight">شعبة السلامة والإطفاء</h1>
+                    <p id="header-sub" class="text-[11px] sm:text-xs text-green-100/95">شركة توزيع المنتجات النفطية / فرع واسط — منظومة فحص وصيانة مطافئ الحريق</p>
+                    <p class="text-[10px] text-amber-200">حالة الاشتراك السنوي: <strong id="sub-expiry-label" class="font-mono">جاري التحقق...</strong></p>
+                </div>
+            </div>
+
+            <!-- الأزرار على اليسار -->
             <div class="flex flex-wrap items-center gap-2">
                 <button type="button" onclick="printOfficialReport('all')" class="py-2 px-3.5 rounded-xl bg-white hover:bg-gray-100 text-oil-dark text-xs font-black shadow transition flex items-center gap-1.5">
                     <i class="fa-solid fa-print"></i><span>طباعة تقرير رسمي</span>
@@ -95,16 +131,6 @@
                 <button type="button" onclick="openBrandPinModal()" class="py-2 px-3 rounded-xl bg-emerald-900/70 hover:bg-emerald-900 text-amber-200 text-xs font-extrabold border border-amber-400/40 transition flex items-center gap-1.5">
                     <i class="fa-solid fa-lock"></i><span>الشعار</span>
                 </button>
-            </div>
-            <div class="flex items-center gap-3 text-right">
-                <div>
-                    <h1 id="header-title" class="text-lg sm:text-xl font-black leading-tight">شعبة السلامة والإطفاء</h1>
-                    <p id="header-sub" class="text-[11px] sm:text-xs text-green-100/95">شركة توزيع المنتجات النفطية / فرع واسط — منظومة فحص وصيانة مطافئ الحريق</p>
-                    <p class="text-[10px] text-amber-200">حالة الاشتراك السنوي: <strong id="sub-expiry-label" class="font-mono">جاري التحقق...</strong></p>
-                </div>
-                <div class="w-11 h-11 rounded-xl bg-emerald-950/60 border border-oil-gold/70 flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-fire-extinguisher text-xl text-oil-gold"></i>
-                </div>
             </div>
         </div>
     </header>
@@ -157,6 +183,95 @@
                         <p class="text-[11px] text-gray-500 font-bold">في <span id="kpi-stations">0</span> محطة</p>
                     </div>
                 </div>
+            </div>
+        </section>
+
+        <!-- Inventory Dashboard by Extinguisher Type -->
+        <section id="inventory-section" class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+            <div class="bg-gradient-to-l from-[#073f28] to-[#0f3d5e] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-boxes-stacked text-oil-gold text-lg"></i>
+                    <div>
+                        <h2 class="text-sm sm:text-base font-black leading-tight">جرد مطافئ الحريق التفصيلي</h2>
+                        <p class="text-[11px] text-green-100/90">العدد الكلي لكل نوع وحجم على حدة في جميع المواقع (حكومية، مشيدة، ساحات غاز)</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="inv-scope-filter" onchange="renderInventoryBoard()" class="px-2.5 py-1.5 rounded-lg bg-white/15 text-white border border-white/25 text-xs font-bold focus:outline-none">
+                        <option value="all" class="text-gray-900">كل الأقسام</option>
+                        <option value="ext" class="text-gray-900">سجل المطافئ العام</option>
+                        <option value="gov" class="text-gray-900">المحطات الحكومية</option>
+                        <option value="constructed" class="text-gray-900">المحطات المشيدة</option>
+                        <option value="gas" class="text-gray-900">ساحات الغاز</option>
+                    </select>
+                    <button type="button" onclick="toggleInventoryFormsSection()" id="toggle-inv-forms-btn" aria-expanded="true" aria-controls="inv-body-panel" class="px-3 py-1.5 rounded-lg bg-black/20 hover:bg-black/30 text-white border border-white/25 text-xs font-black transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-eye-slash text-amber-300"></i><span>إخفاء الفورمات</span>
+                    </button>
+                    <button type="button" onclick="toggleInventoryTypesPanel()" id="toggle-inv-types-btn" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs font-black transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-layer-group text-amber-300"></i><span>أنواع المطافئ (9)</span>
+                    </button>
+                    <button type="button" onclick="openAddCustomTypeModal()" class="px-3 py-1.5 rounded-lg bg-emerald-900/60 hover:bg-emerald-900 text-amber-200 border border-amber-300/40 text-xs font-black transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i><span>إضافة نوع</span>
+                    </button>
+                    <button type="button" onclick="printInventoryReport()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-gray-100 text-oil-dark text-xs font-black shadow transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-print"></i><span>طباعة الجرد</span>
+                    </button>
+                    <span class="px-3 py-1 rounded-full bg-oil-gold text-white text-xs font-black">الإجمالي: <span id="inv-grand-total">0</span></span>
+                </div>
+            </div>
+            <div id="inv-body-panel" class="p-4 space-y-3">
+                <div id="inv-types-panel" class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-black text-oil-dark flex items-center gap-1.5">
+                            <i class="fa-solid fa-tags text-oil-gold"></i>
+                            <span>أنواع وأحجام المطافئ المعتمدة في الجرد (اضغط على أي نوع لعرض توزيعه):</span>
+                        </span>
+                        <button type="button" onclick="toggleInventoryTypesPanel()" class="text-[11px] font-bold text-gray-600 hover:text-gray-900 underline">إخفاء القائمة</button>
+                    </div>
+                    <div id="inv-types-catalog" class="flex flex-wrap gap-1.5"></div>
+                </div>
+                <div id="inv-cards-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9 gap-2.5"></div>
+            </div>
+        </section>
+
+
+        <!-- Official Forms (1-11) & Activity Log Section -->
+        <section id="official-forms-section" class="bg-white rounded-2xl shadow-sm border-2 border-oil-green/30 overflow-hidden">
+            <div class="bg-gradient-to-l from-[#073f28] via-[#0b5d3b] to-[#0f3d5e] text-white px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-file-signature text-oil-gold text-lg"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="px-2.5 py-0.5 rounded-full bg-oil-gold text-white text-[10px] font-extrabold">قسم الاستمارات (1–11)</span>
+                            <h2 class="text-sm sm:text-base font-black leading-tight">الاستمارات الرسمية لشعبة السلامة والإطفاء (2026)</h2>
+                        </div>
+                        <p class="text-[11px] text-green-100/90">جميع الاستمارات الـ 11 وتوثيق النشاط مدمجة داخل قسم واحد للفتح والتعديل والطباعة</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="openActivityLogModal()" class="py-2 px-3.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-black transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-chart-line text-amber-300"></i><span>توثيق النشاط (5/1 - 11/30)</span>
+                    </button>
+                    <button type="button" onclick="toggleOfficialFormsPanel()" id="toggle-forms-btn" class="py-2 px-3 rounded-xl bg-black/20 hover:bg-black/30 border border-white/20 text-xs font-extrabold transition">
+                        إخفاء / إظهار
+                    </button>
+                </div>
+            </div>
+            <div id="official-forms-panel" class="p-4 space-y-4 bg-emerald-50/20">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-gray-200 text-xs">
+                    <div class="flex flex-wrap items-center gap-2 font-bold text-oil-dark">
+                        <i class="fa-solid fa-folder-open text-oil-gold"></i>
+                        <span>الاستمارات المعتمدة داخل القسم: <strong id="forms-count-label">11</strong> استمارات</span>
+                        <button type="button" onclick="toggleInlineFormsEditor()" id="toggle-inline-forms-btn" class="px-2.5 py-1 rounded-lg bg-oil-green text-white text-[11px] font-black hover:bg-oil-dark transition">
+                            <i class="fa-solid fa-table-cells ml-1"></i>عرض وتعديل جميع الاستمارات بالداخل
+                        </button>
+                    </div>
+                    <input type="text" id="forms-search-input" oninput="renderOfficialFormsGrid()" placeholder="ابحث برقم أو عنوان الاستمارة..." class="w-full sm:w-64 px-3 py-1.5 border border-gray-300 rounded-lg bg-white text-xs focus:ring-2 focus:ring-oil-green focus:outline-none">
+                </div>
+                <div id="official-forms-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                <div id="inline-forms-workspace" class="space-y-4 pt-2 border-t border-emerald-200/80"></div>
             </div>
         </section>
 
@@ -236,6 +351,7 @@
             </div>
         </section>
 
+
         <section class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-3">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
                 <div class="md:col-span-2 relative">
@@ -255,14 +371,17 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="text-xs font-bold text-gray-500 ml-1">تصفية حسب الحالة:</span>
                     <button type="button" data-status="all" onclick="setStatusFilter('all')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-oil-green text-white shadow-sm">الكل</button>
-                    <button type="button" data-status="valid" onclick="setStatusFilter('valid')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200">
-                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-600 ml-1"></span>صالحة ومفحوصة
+                    <button type="button" data-status="maintenance" onclick="setStatusFilter('maintenance')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-red-50 text-red-700 hover:bg-red-100 border border-red-200">
+                        <span class="inline-block w-2 h-2 rounded-full bg-red-600 ml-1"></span>المتأخرة
                     </button>
                     <button type="button" data-status="due_soon" onclick="setStatusFilter('due_soon')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200">
-                        <span class="inline-block w-2 h-2 rounded-full bg-oil-gold ml-1"></span>اقترب موعد الفحص
+                        <span class="inline-block w-2 h-2 rounded-full bg-oil-gold ml-1"></span>اقتراب
                     </button>
-                    <button type="button" data-status="maintenance" onclick="setStatusFilter('maintenance')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-red-50 text-red-700 hover:bg-red-100 border border-red-200">
-                        <span class="inline-block w-2 h-2 rounded-full bg-red-600 ml-1"></span>متأخرة / تحتاج صيانة
+                    <button type="button" data-status="valid" onclick="setStatusFilter('valid')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200">
+                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-600 ml-1"></span>صالحة
+                    </button>
+                    <button type="button" id="toggle-stations-visibility-btn" onclick="toggleStationsSectionVisibility()" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-slate-800 text-white hover:bg-slate-900 border border-slate-700">
+                        <i class="fa-solid fa-eye-slash ml-1"></i>إخفاء
                     </button>
                 </div>
 
@@ -280,14 +399,16 @@
             </div>
         </section>
 
-        <section class="space-y-3">
+        <section id="stations-list-section" class="space-y-3">
             <div class="flex items-center justify-between text-xs text-gray-600 font-bold px-1">
                 <span>المحطات الظاهرة: <strong id="visible-stations-count" class="text-oil-green">0</strong></span>
                 <span>الفحص الدوري: كل 3 أشهر تلقائياً</span>
             </div>
-            <div id="stations-container" class="space-y-3"></div>
-            <div id="table-empty" class="hidden bg-white rounded-2xl p-8 text-center border border-gray-200">
-                <p id="table-empty-text" class="text-sm font-bold text-gray-500">لا توجد سجلات مطابقة.</p>
+            <div id="stations-list-panel" class="space-y-3">
+                <div id="stations-container" class="space-y-3"></div>
+                <div id="table-empty" class="hidden bg-white rounded-2xl p-8 text-center border border-gray-200">
+                    <p id="table-empty-text" class="text-sm font-bold text-gray-500">لا توجد سجلات مطابقة.</p>
+                </div>
             </div>
         </section>
     </main>
@@ -424,6 +545,23 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div><label class="block text-xs font-bold text-gray-700 mb-1">تاريخ آخر فحص *</label><input type="date" id="sec-last-date" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"></div>
                     <div><label class="block text-xs font-bold text-gray-700 mb-1">الحالة الفنية</label><select id="sec-manual-status" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white"><option value="ok">صالحة</option><option value="damaged">تحتاج صيانة</option></select></div>
+                </div>
+                <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-black text-oil-dark flex items-center gap-1.5"><i class="fa-solid fa-fire-extinguisher text-oil-gold"></i><span>جرد المطافئ في هذا الموقع (كل نوع على حدة)</span></label>
+                        <span class="text-[11px] font-bold text-oil-green">المجموع: <strong id="sec-inv-sum">0</strong></span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                        <div><label class="block font-bold text-gray-700 mb-0.5">12 كغم باودر</label><input type="number" id="sec-inv-p12" min="0" value="0" oninput="updateSecInvSum()" class="w-full px-2 py-1.5 border border-gray-300 rounded-lg bg-white font-mono"></div>
+                        <div><label class="block font-bold text-gray-700 mb-0.5">6 كغم باودر</label><input type="number" id="sec-inv-p6" min="0" value="0" oninput="updateSecInvSum()" class="w-full px-2 py-1.5 border border-gray-300 rounded-lg bg-white font-mono"></div>
+                        <div><label class="block font-bold text-gray-700 mb-0.5">50 كغم باودر</label><input type="number" id="sec-inv-p50" min="0" value="0" oninput="updateSecInvSum()" class="w-full px-2 py-1.5 border border-gray-300 rounded-lg bg-white font-mono"></div>
+                        <div><label class="block font-bold text-gray-700 mb-0.5">50 لتر رغوة</label><input type="number" id="sec-inv-f50" min="0" value="0" oninput="updateSecInvSum()" class="w-full px-2 py-1.5 border border-gray-300 rounded-lg bg-white font-mono"></div>
+                        <div><label class="block font-bold text-gray-700 mb-0.5">10 كغم CO2</label><input type="number" id="sec-inv-c10" min="0" value="0" oninput="updateSecInvSum()" class="w-full px-2 py-1.5 border border-gray-300 rounded-lg bg-white font-mono"></div>
+                        <div><label class="block font-bold text-gray-700 mb-0.5">6 كغم CO2</label><input type="number" id="sec-inv-c6" min="0" value="0" oninput="updateSecInvSum()" class="w-full px-2 py-1.5 border border-gray-300 rounded-lg bg-white font-mono"></div>
+                        <div><label class="block font-bold text-gray-700 mb-0.5">6 كغم CO2 Auto</label><input type="number" id="sec-inv-c6a" min="0" value="0" oninput="updateSecInvSum()" class="w-full px-2 py-1.5 border border-gray-300 rounded-lg bg-white font-mono"></div>
+                        <div><label class="block font-bold text-gray-700 mb-0.5">عربة رغوة 250 لتر</label><input type="number" id="sec-inv-f250" min="0" value="0" oninput="updateSecInvSum()" class="w-full px-2 py-1.5 border border-gray-300 rounded-lg bg-white font-mono"></div>
+                        <div><label class="block font-bold text-gray-700 mb-0.5">عربة باودر 250 كغم</label><input type="number" id="sec-inv-p250" min="0" value="0" oninput="updateSecInvSum()" class="w-full px-2 py-1.5 border border-gray-300 rounded-lg bg-white font-mono"></div>
+                    </div>
                 </div>
                 <div><label class="block text-xs font-bold text-gray-700 mb-1">أسماء الكادر الفاحص *</label><input type="text" id="sec-inspectors" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"></div>
                 <div class="flex justify-end gap-2 pt-3 border-t border-gray-100">
@@ -576,8 +714,147 @@
         </div>
     </div>
 
+    <!-- Modal: Inventory Type Breakdown -->
+    <div id="inv-breakdown-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden fade-in">
+            <div class="bg-gradient-to-l from-[#073f28] to-[#0f3d5e] text-white px-5 py-3.5 flex justify-between items-center gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-lg bg-white/15 flex items-center justify-center">
+                        <i id="inv-bd-icon" class="fa-solid fa-fire-extinguisher text-oil-gold"></i>
+                    </div>
+                    <div>
+                        <h3 id="inv-bd-title" class="font-black text-sm sm:text-base leading-tight">تفاصيل التوزيع</h3>
+                        <p id="inv-bd-subtitle" class="text-[11px] text-green-100/90"></p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('inv-breakdown-modal')" class="text-white/80 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-4 overflow-y-auto flex-1 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5">
+                    <span class="text-xs font-bold text-oil-dark">المجموع الكلي لهذا النوع</span>
+                    <span id="inv-bd-total" class="text-xl font-black font-mono text-oil-green">0</span>
+                </div>
+                <div id="inv-bd-summary-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center"></div>
+                <div class="overflow-x-auto border border-gray-200 rounded-xl">
+                    <table class="w-full text-sm text-right">
+                        <thead class="bg-gray-50 text-gray-600 text-xs border-b">
+                            <tr>
+                                <th class="px-3 py-2.5 text-center w-12">#</th>
+                                <th class="px-3 py-2.5">المحطة / الموقع</th>
+                                <th class="px-3 py-2.5">القسم</th>
+                                <th class="px-3 py-2.5 text-center w-24">العدد</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inv-bd-tbody" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+                <div id="inv-bd-empty" class="hidden py-8 text-center text-gray-500 text-sm font-bold">
+                    لا توجد محطات مسجلة تحتوي على هذا النوع ضمن النطاق المختار.
+                </div>
+            </div>
+            <div class="px-5 py-3 bg-gray-50 border-t border-gray-200 flex flex-wrap justify-between items-center gap-2">
+                <button type="button" onclick="printInventoryBreakdown()" class="px-4 py-2 bg-oil-green hover:bg-oil-dark text-white font-bold rounded-lg text-xs flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-print"></i><span>طباعة هذا الجرد</span>
+                </button>
+                <button type="button" onclick="closeModal('inv-breakdown-modal')" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold rounded-lg text-xs">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Modal: Official Form Viewer/Editor (1-11) -->
+    <div id="official-form-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden fade-in">
+            <div class="bg-[#073f28] text-white px-5 py-3.5 flex flex-wrap justify-between items-center gap-2">
+                <div>
+                    <h3 id="ofm-title" class="font-black text-sm sm:text-base">استمارة رسمية</h3>
+                    <p id="ofm-sub" class="text-[11px] text-amber-200"></p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="addOfficialFormRow()" class="px-3 py-1.5 bg-oil-gold hover:bg-oil-goldHover text-white rounded-lg text-xs font-black">
+                        <i class="fa-solid fa-plus ml-1"></i>إضافة صف
+                    </button>
+                    <select id="ofm-print-scale" onchange="updateFormFontScale(this.value)" title="حجم خط الطباعة" class="px-2 py-1.5 bg-white/15 text-white border border-white/30 rounded-lg text-xs font-bold focus:outline-none">
+                        <option value="1" class="text-gray-900">خط 100%</option>
+                        <option value="1.15" selected class="text-gray-900">خط 115%</option>
+                        <option value="1.25" class="text-gray-900">خط 125%</option>
+                    </select>
+                    <button type="button" onclick="printOfficialForm()" class="px-3 py-1.5 bg-white text-oil-dark hover:bg-gray-100 rounded-lg text-xs font-black">
+                        <i class="fa-solid fa-print ml-1"></i>طباعة الاستمارة
+                    </button>
+                    <button type="button" onclick="closeModal('official-form-modal')" class="text-white/80 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+            <div id="ofm-body" class="p-4 overflow-y-auto overflow-x-auto flex-1 space-y-4"></div>
+            <div class="px-5 py-3 bg-gray-50 border-t flex flex-wrap justify-between items-center gap-2">
+                <button type="button" onclick="resetOfficialForm()" class="px-3.5 py-2 bg-red-50 text-red-700 border border-red-200 rounded-lg text-xs font-bold">استعادة الافتراضي</button>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeModal('official-form-modal')" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg text-xs font-bold">إغلاق</button>
+                    <button type="button" onclick="saveOfficialForm()" class="px-6 py-2 bg-oil-green hover:bg-oil-dark text-white rounded-lg text-xs font-black shadow">حفظ التعديلات</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Activity Log -->
+    <div id="activity-log-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden fade-in">
+            <div class="bg-[#0f3d5e] text-white px-5 py-3.5 flex flex-wrap justify-between items-center gap-2">
+                <div>
+                    <h3 class="font-black text-sm sm:text-base">استمارة توثيق نشاط السلامة والإطفاء</h3>
+                    <p class="text-[11px] text-amber-200">للفترة من 2026/5/1 لغاية 2026/11/30</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="printActivityLog()" class="px-3 py-1.5 bg-white text-oil-dark hover:bg-gray-100 rounded-lg text-xs font-black">
+                        <i class="fa-solid fa-print ml-1"></i>طباعة
+                    </button>
+                    <button type="button" onclick="closeModal('activity-log-modal')" class="text-white/80 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+            <div id="act-log-body" class="p-4 overflow-y-auto flex-1"></div>
+            <div class="px-5 py-3 bg-gray-50 border-t flex justify-end gap-2">
+                <button type="button" onclick="closeModal('activity-log-modal')" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg text-xs font-bold">إغلاق</button>
+                <button type="button" onclick="saveActivityLog()" class="px-6 py-2 bg-oil-green hover:bg-oil-dark text-white rounded-lg text-xs font-black shadow">حفظ التعديلات</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Modal: Add Custom Extinguisher Type -->
+    <div id="custom-type-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden fade-in">
+            <div class="bg-oil-green text-white px-5 py-3.5 flex justify-between items-center">
+                <h3 class="font-bold flex items-center gap-2"><i class="fa-solid fa-tags text-oil-gold"></i><span>إضافة نوع مطفأة جديد للجرد</span></h3>
+                <button type="button" onclick="closeModal('custom-type-modal')" class="text-white/80 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="saveCustomExtType(event)" class="p-5 space-y-3 text-sm">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">اسم النوع والحجم *</label>
+                    <input type="text" id="custom-type-label" required placeholder="مثال: 9 لتر رغوة AFFF" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">اللون التمييزي</label>
+                    <select id="custom-type-color" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
+                        <option value="amber">عنبر (باودر)</option>
+                        <option value="sky">أزرق (رغوة)</option>
+                        <option value="slate">رمادي (CO2)</option>
+                        <option value="emerald">أخضر (أوتوماتيك)</option>
+                        <option value="orange">برتقالي (عربات)</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('custom-type-modal')" class="px-4 py-2 bg-gray-100 rounded-lg text-xs font-bold">إلغاء</button>
+                    <button type="submit" class="px-5 py-2 bg-oil-green text-white rounded-lg text-xs font-bold">إضافة للجرد</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="printable-form-area" class="hidden"></div>
+
     <div id="printable-report-area" class="hidden"></div>
     <div id="printable-foam-area" class="hidden"></div>
+    <div id="printable-inventory-area" class="hidden"></div>
 
     <script>
         function escapeHtml(val) {
@@ -629,7 +906,7 @@
             const packed = encodeStationData({
                 n: extra.name || '', c: code, t: extra.type || '',
                 q: extra.qty || 1, l: extra.lastDate || '', s: extra.manualStatus || 'ok',
-                i: extra.inspectors || '', sec: sectionType
+                i: extra.inspectors || '', sec: sectionType, inv: extra.inventory || null
             });
             return `${base}${sep}station=${encodeURIComponent(code)}&sec=${encodeURIComponent(sectionType)}&next=${encodeURIComponent(nextDate)}&d=${encodeURIComponent(packed)}`;
         }
@@ -762,6 +1039,321 @@
 
         function resetBrandSettings() { safeStorageRemove(BRAND_STORAGE_KEY); applyBrandConfig(); closeModal('brand-modal'); }
 
+        const INV_TYPES = [
+            { key: 'p12', label: '12 كغم باودر', short: 'باودر 12 كغم', color: 'amber', icon: 'fa-fire-extinguisher' },
+            { key: 'p6',  label: '6 كغم باودر',  short: 'باودر 6 كغم',  color: 'amber', icon: 'fa-fire-extinguisher' },
+            { key: 'p50', label: '50 كغم باودر', short: 'باودر 50 كغم', color: 'orange', icon: 'fa-fire-extinguisher' },
+            { key: 'f50', label: '50 لتر رغوة',  short: 'رغوة 50 لتر',  color: 'sky', icon: 'fa-fire-flame-curved' },
+            { key: 'c10', label: '10 كغم CO2',   short: 'CO2 10 كغم',   color: 'slate', icon: 'fa-wind' },
+            { key: 'c6',  label: '6 كغم CO2',    short: 'CO2 6 كغم',    color: 'slate', icon: 'fa-wind' },
+            { key: 'c6a',  label: '6 كغم CO2 Auto',     short: 'CO2 Auto 6', color: 'emerald', icon: 'fa-bolt' },
+            { key: 'f250', label: 'عربة رغوة 250 لتر',  short: 'عربة رغوة 250', color: 'sky', icon: 'fa-truck-field' },
+            { key: 'p250', label: 'عربة باودر 250 كغم', short: 'عربة باودر 250', color: 'orange', icon: 'fa-truck-field' }
+        ];
+
+        function emptyInventory() {
+            return { p12: 0, p6: 0, p50: 0, f50: 0, c10: 0, c6: 0, c6a: 0, f250: 0, p250: 0 };
+        }
+
+        function sumInventory(inv) {
+            if (!inv) return 0;
+            return INV_TYPES.reduce((s, t) => s + (Number(inv[t.key]) || 0), 0);
+        }
+
+        function classifyExtRecordToInvKey(r) {
+            const typeStr = String(r.type || '').toLowerCase();
+            const sizeStr = String(r.size || '').toLowerCase();
+            if (typeStr.includes('auto') || sizeStr.includes('auto')) return 'c6a';
+            if (typeStr.includes('co2') || typeStr.includes('غاز')) {
+                if (sizeStr.includes('10')) return 'c10';
+                return 'c6';
+            }
+            if (typeStr.includes('رغو') || typeStr.includes('foam')) return 'f50';
+            if (typeStr.includes('عرب') && (typeStr.includes('رغو') || typeStr.includes('foam') || sizeStr.includes('250'))) return 'f250';
+            if (typeStr.includes('عرب') && sizeStr.includes('250')) return 'p250';
+            if (sizeStr.includes('250') && (typeStr.includes('رغو') || typeStr.includes('foam'))) return 'f250';
+            if (sizeStr.includes('250')) return 'p250';
+            if (sizeStr.includes('50')) return 'p50';
+            if (sizeStr.includes('12')) return 'p12';
+            return 'p6';
+        }
+
+        function renderInventoryChips(inv) {
+            if (!inv) return '';
+            const items = INV_TYPES.filter(t => (Number(inv[t.key]) || 0) > 0);
+            if (!items.length) return '';
+            return '<div class="flex flex-wrap gap-1.5 mt-2">' + items.map(t =>
+                `<span class="px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-oil-dark">${escapeHtml(t.label)}: <strong>${Number(inv[t.key])}</strong></span>`
+            ).join('') + '</div>';
+        }
+
+        let activeBreakdownState = { typeKey: null, typeMeta: null, rows: [], counts: { gov: 0, constructed: 0, gas: 0, ext: 0 }, total: 0, scopeLabel: 'كل الأقسام' };
+
+        function openInventoryBreakdown(typeKey) {
+            const typeMeta = INV_TYPES.find(t => t.key === typeKey);
+            if (!typeMeta) return;
+            const scope = document.getElementById('inv-scope-filter')?.value || 'all';
+            const scopeLabels = {
+                all: 'كل الأقسام',
+                ext: 'سجل المطافئ العام',
+                gov: 'المحطات الحكومية',
+                constructed: 'المحطات المشيدة / الأهلية',
+                gas: 'ساحات الغاز'
+            };
+
+            const rows = [];
+            const counts = { gov: 0, constructed: 0, gas: 0, ext: 0 };
+
+            if (scope === 'all' || scope === 'ext') {
+                const extMap = new Map();
+                records.forEach(r => {
+                    if (classifyExtRecordToInvKey(r) !== typeKey) return;
+                    const q = Number(r.qty) || 1;
+                    counts.ext += q;
+                    const key = `${r.station}|||${r.code || ''}`;
+                    if (!extMap.has(key)) extMap.set(key, { name: r.station, code: r.code || '', section: 'السجل العام', secKey: 'ext', qty: 0 });
+                    extMap.get(key).qty += q;
+                });
+                extMap.forEach(v => { if (v.qty > 0) rows.push(v); });
+            }
+
+            const secNames = { gov: 'حكومية', constructed: 'أهلية / مشيدة', gas: 'ساحات الغاز' };
+            ['gov', 'constructed', 'gas'].forEach(secKey => {
+                if (scope !== 'all' && scope !== secKey) return;
+                (sectionRecords[secKey] || []).forEach(s => {
+                    const q = Number((s.inventory || {})[typeKey]) || 0;
+                    if (q > 0) {
+                        counts[secKey] += q;
+                        rows.push({ name: s.name, code: s.code || '', section: secNames[secKey], secKey, qty: q });
+                    }
+                });
+            });
+
+            rows.sort((a, b) => b.qty - a.qty);
+            const total = rows.reduce((sum, r) => sum + r.qty, 0);
+
+            activeBreakdownState = { typeKey, typeMeta, rows, counts, total, scopeLabel: scopeLabels[scope] || scopeLabels.all };
+
+            document.getElementById('inv-bd-icon').className = `fa-solid ${typeMeta.icon} text-oil-gold`;
+            document.getElementById('inv-bd-title').textContent = `توزيع: ${typeMeta.label}`;
+            document.getElementById('inv-bd-subtitle').textContent = `النطاق: ${activeBreakdownState.scopeLabel} — عدد المواقع: ${rows.length}`;
+            document.getElementById('inv-bd-total').textContent = total;
+
+            const summaryEl = document.getElementById('inv-bd-summary-cards');
+            if (summaryEl) {
+                summaryEl.innerHTML = `
+                    <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-2">
+                        <p class="text-[10px] font-bold text-emerald-800">حكومية</p>
+                        <p class="text-lg font-black font-mono text-emerald-700">${counts.gov}</p>
+                    </div>
+                    <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-2">
+                        <p class="text-[10px] font-bold text-amber-800">أهلية / مشيدة</p>
+                        <p class="text-lg font-black font-mono text-amber-700">${counts.constructed}</p>
+                    </div>
+                    <div class="rounded-xl border border-sky-200 bg-sky-50/70 p-2">
+                        <p class="text-[10px] font-bold text-sky-800">ساحات الغاز</p>
+                        <p class="text-lg font-black font-mono text-sky-700">${counts.gas}</p>
+                    </div>
+                    <div class="rounded-xl border border-slate-200 bg-slate-50 p-2">
+                        <p class="text-[10px] font-bold text-slate-700">السجل العام</p>
+                        <p class="text-lg font-black font-mono text-slate-800">${counts.ext}</p>
+                    </div>
+                `;
+            }
+
+            const tbody = document.getElementById('inv-bd-tbody');
+            const empty = document.getElementById('inv-bd-empty');
+            if (!rows.length) {
+                tbody.innerHTML = '';
+                empty.classList.remove('hidden');
+            } else {
+                empty.classList.add('hidden');
+                tbody.innerHTML = rows.map((r, i) => `
+                    <tr class="hover:bg-oil-light/40 transition">
+                        <td class="px-3 py-2.5 text-center font-bold text-gray-500">${i + 1}</td>
+                        <td class="px-3 py-2.5 font-bold text-gray-900">
+                            ${escapeHtml(r.name)}
+                            ${r.code ? `<span class="font-mono text-[11px] bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded mr-1">${escapeHtml(r.code)}</span>` : ''}
+                        </td>
+                        <td class="px-3 py-2.5 text-xs text-gray-600 font-semibold">${escapeHtml(r.section)}</td>
+                        <td class="px-3 py-2.5 text-center font-black font-mono text-base text-oil-green">${r.qty}</td>
+                    </tr>
+                `).join('');
+            }
+
+            document.getElementById('inv-breakdown-modal').classList.remove('hidden');
+        }
+
+        function printInventoryBreakdown() {
+            const st = activeBreakdownState;
+            if (!st || !st.typeMeta) return;
+            const cfg = getBrandConfig();
+            const area = document.getElementById('printable-inventory-area');
+            area.innerHTML = `
+                <div style="direction:rtl;font-family:Cairo,sans-serif;padding:8px;">
+                    <div style="text-align:center;border-bottom:3px solid #0b5d3b;padding-bottom:10px;margin-bottom:14px;">
+                        <h2 style="color:#0b5d3b;margin:0 0 4px 0;font-size:20px;">تقرير توزيع مطافئ: ${escapeHtml(st.typeMeta.label)}</h2>
+                        <p style="font-size:13px;color:#374151;margin:0 0 4px 0;">${escapeHtml(cfg.title)} — ${escapeHtml(cfg.sub)}</p>
+                        <p style="font-size:13.5px;color:#6b7280;margin:0;">النطاق: <strong>${escapeHtml(st.scopeLabel)}</strong> | التاريخ: ${escapeHtml(new Date().toLocaleDateString('ar-IQ'))}</p>
+                    </div>
+                    <table border="1" cellspacing="0" cellpadding="7" style="width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:14px;text-align:center;">
+                        <thead style="background:#f3f4f6;">
+                            <tr>
+                                <th>المحطات الحكومية</th>
+                                <th>المحطات الأهلية / المشيدة</th>
+                                <th>ساحات الغاز</th>
+                                <th>السجل العام</th>
+                                <th style="background:#e8f5ee;color:#0b5d3b;">المجموع الكلي</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="font-weight:900;font-size:15px;">
+                                <td>${st.counts.gov}</td>
+                                <td>${st.counts.constructed}</td>
+                                <td>${st.counts.gas}</td>
+                                <td>${st.counts.ext}</td>
+                                <td style="background:#e8f5ee;color:#0b5d3b;">${st.total}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table border="1" cellspacing="0" cellpadding="7" style="width:100%;border-collapse:collapse;font-size:13.5px;">
+                        <thead style="background:#0b5d3b;color:#fff;">
+                            <tr>
+                                <th style="width:45px;text-align:center;">#</th>
+                                <th style="text-align:right;">اسم المحطة / الموقع</th>
+                                <th style="width:120px;text-align:center;">القسم</th>
+                                <th style="width:90px;text-align:center;">العدد</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${st.rows.length ? st.rows.map((r, i) => `
+                                <tr>
+                                    <td style="text-align:center;">${i + 1}</td>
+                                    <td style="font-weight:bold;">${escapeHtml(r.name)} ${r.code ? `<span style="color:#6b7280;font-size:13px;">(${escapeHtml(r.code)})</span>` : ''}</td>
+                                    <td style="text-align:center;">${escapeHtml(r.section)}</td>
+                                    <td style="text-align:center;font-weight:900;font-size:14px;">${r.qty}</td>
+                                </tr>
+                            `).join('') : `<tr><td colspan="4" style="text-align:center;color:#6b7280;padding:16px;">لا توجد بيانات ضمن هذا النطاق</td></tr>`}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            triggerPrint('printing-inventory');
+        }
+
+        function toggleInventoryTypesPanel() {
+            const panel = document.getElementById('inv-types-panel');
+            if (!panel) return;
+            panel.classList.toggle('hidden');
+            if (!panel.classList.contains('hidden')) {
+                renderInventoryTypesCatalog();
+            }
+        }
+
+        function renderInventoryTypesCatalog() {
+            const wrap = document.getElementById('inv-types-catalog');
+            if (!wrap) return;
+            wrap.innerHTML = getAllInvTypes().map(t => `
+                <button type="button" onclick="openInventoryBreakdown('${t.key}')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-oil-light border border-emerald-200 text-oil-dark text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid ${t.icon} text-oil-green text-[11px]"></i>
+                    <span>${escapeHtml(t.label)}</span>
+                </button>
+            `).join('');
+        }
+
+
+        const INV_FORMS_HIDDEN_KEY = 'wasit_inventory_forms_hidden_v1';
+
+        function applyInventoryFormsSectionState(hidden) {
+            const panel = document.getElementById('inv-body-panel');
+            const btn = document.getElementById('toggle-inv-forms-btn');
+            if (!panel || !btn) return;
+            panel.classList.toggle('hidden', hidden);
+            btn.setAttribute('aria-expanded', String(!hidden));
+            btn.innerHTML = hidden
+                ? '<i class="fa-solid fa-eye text-amber-300"></i><span>إظهار الفورمات</span>'
+                : '<i class="fa-solid fa-eye-slash text-amber-300"></i><span>إخفاء الفورمات</span>';
+        }
+
+        function toggleInventoryFormsSection() {
+            const panel = document.getElementById('inv-body-panel');
+            if (!panel) return;
+            const nextHidden = !panel.classList.contains('hidden');
+            safeStorageSet(INV_FORMS_HIDDEN_KEY, nextHidden ? '1' : '0');
+            applyInventoryFormsSectionState(nextHidden);
+        }
+
+        function renderInventoryBoard() {
+            const scope = document.getElementById('inv-scope-filter')?.value || 'all';
+            const totals = emptyInventory();
+
+            if (scope === 'all' || scope === 'ext') {
+                records.forEach(r => {
+                    const k = classifyExtRecordToInvKey(r);
+                    totals[k] += (Number(r.qty) || 1);
+                });
+            }
+            ['gov', 'constructed', 'gas'].forEach(secKey => {
+                if (scope === 'all' || scope === secKey) {
+                    (sectionRecords[secKey] || []).forEach(s => {
+                        const inv = s.inventory || emptyInventory();
+                        INV_TYPES.forEach(t => { totals[t.key] += (Number(inv[t.key]) || 0); });
+                    });
+                }
+            });
+
+            const grand = sumInventory(totals);
+            const grandEl = document.getElementById('inv-grand-total');
+            if (grandEl) grandEl.textContent = grand;
+
+            const grid = document.getElementById('inv-cards-grid');
+            if (!grid) return;
+            const colorMap = {
+                amber: 'border-amber-200 bg-amber-50/60 text-amber-800',
+                orange: 'border-orange-200 bg-orange-50/60 text-orange-800',
+                sky: 'border-sky-200 bg-sky-50/60 text-sky-800',
+                slate: 'border-slate-300 bg-slate-50 text-slate-800',
+                emerald: 'border-emerald-200 bg-emerald-50/70 text-emerald-800'
+            };
+            const allInvTypes = getAllInvTypes();
+            if (document.getElementById('inv-types-panel') && !document.getElementById('inv-types-panel').classList.contains('hidden')) {
+                renderInventoryTypesCatalog();
+            }
+            grid.innerHTML = allInvTypes.map(t => `
+                <button type="button" onclick="openInventoryBreakdown('${t.key}')" title="اضغط لعرض توزيع ${escapeHtml(t.label)} على المحطات" class="w-full rounded-xl border ${colorMap[t.color]} p-3 text-center space-y-1 cursor-pointer transition transform hover:-translate-y-0.5 hover:shadow-md active:scale-95 focus:outline-none focus:ring-2 focus:ring-oil-green">
+                    <div class="w-8 h-8 mx-auto rounded-lg bg-white shadow-sm flex items-center justify-center">
+                        <i class="fa-solid ${t.icon} text-sm"></i>
+                    </div>
+                    <p class="text-[11px] font-extrabold leading-tight">${escapeHtml(t.label)}</p>
+                    <p class="text-2xl font-black font-mono leading-none">${totals[t.key]}</p>
+                    <p class="text-[9px] font-bold opacity-75">اضغط للتفاصيل</p>
+                </button>
+            `).join('');
+        }
+
+        function updateSecInvSum() {
+            const inv = readSecInvInputs();
+            const sumEl = document.getElementById('sec-inv-sum');
+            if (sumEl) sumEl.textContent = sumInventory(inv);
+        }
+
+        function readSecInvInputs() {
+            const inv = emptyInventory();
+            INV_TYPES.forEach(t => {
+                inv[t.key] = Math.max(0, Number(document.getElementById('sec-inv-' + t.key)?.value) || 0);
+            });
+            return inv;
+        }
+
+        function fillSecInvInputs(inv) {
+            const safe = inv || emptyInventory();
+            INV_TYPES.forEach(t => {
+                const el = document.getElementById('sec-inv-' + t.key);
+                if (el) el.value = Number(safe[t.key]) || 0;
+            });
+            updateSecInvSum();
+        }
+
         const STORAGE_EXT = 'wasit_fire_ext_v1';
         const STORAGE_FOAM = 'wasit_fire_foam_v1';
         const STORAGE_SECTIONS = 'wasit_fire_sections_v1';
@@ -818,7 +1410,13 @@
         };
 
         function parseJsonSafe(key, fallback) {
-            try { return JSON.parse(safeStorageGet(key, '')) || fallback; } catch (_) { return fallback; }
+            try {
+                const raw = safeStorageGet(key, '');
+                if (!raw) return fallback;
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(fallback) && Array.isArray(parsed) && parsed.length === 0) return fallback;
+                return parsed || fallback;
+            } catch (_) { return fallback; }
         }
 
         let records = parseJsonSafe(STORAGE_EXT, DEFAULT_EXT);
@@ -856,6 +1454,8 @@
                     if (data.sectionRecords && typeof data.sectionRecords === 'object') sectionRecords = data.sectionRecords;
                     saveStorage();
                     renderStations();
+            applyInventoryFormsSectionState(safeStorageGet(INV_FORMS_HIDDEN_KEY, '0') === '1');
+                        renderOfficialFormsGrid();
                     alert('تمت استعادة النسخة الاحتياطية بنجاح.');
                 } catch (_) { alert('ملف النسخة الاحتياطية غير صالح.'); }
             };
@@ -915,6 +1515,7 @@
             document.getElementById('sec-gov-count').textContent = (sectionRecords.gov || []).length;
             document.getElementById('sec-constructed-count').textContent = (sectionRecords.constructed || []).length;
             document.getElementById('sec-gas-count').textContent = (sectionRecords.gas || []).length;
+            renderInventoryBoard();
         }
 
         function populateStationFilter() {
@@ -929,12 +1530,32 @@
             if (stations.includes(prev) || prev === activeScannedStation) select.value = prev;
         }
 
+        function toggleStationsSectionVisibility() {
+            const panel = document.getElementById('stations-list-panel');
+            const btn = document.getElementById('toggle-stations-visibility-btn');
+            if (!panel) return;
+            const willHide = !panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', willHide);
+            if (btn) {
+                btn.innerHTML = willHide
+                    ? '<i class="fa-solid fa-eye ml-1"></i>إظهار'
+                    : '<i class="fa-solid fa-eye-slash ml-1"></i>إخفاء';
+            }
+        }
+
         function setStatusFilter(status) {
             currentStatusFilter = status;
+            const panel = document.getElementById('stations-list-panel');
+            const btn = document.getElementById('toggle-stations-visibility-btn');
+            if (panel && panel.classList.contains('hidden')) {
+                panel.classList.remove('hidden');
+                if (btn) btn.innerHTML = '<i class="fa-solid fa-eye-slash ml-1"></i>إخفاء';
+            }
             document.querySelectorAll('.status-filter-btn').forEach(btn => {
                 btn.classList.remove('bg-oil-green', 'text-white', 'shadow-sm');
                 if (btn.dataset.status === status) btn.classList.add('bg-oil-green', 'text-white', 'shadow-sm');
             });
+            renderOfficialFormsGrid();
             renderStations();
         }
 
@@ -1096,6 +1717,7 @@
             document.getElementById('sec-type').value = ''; document.getElementById('sec-qty').value = 1;
             document.getElementById('sec-last-date').value = new Date().toISOString().split('T')[0];
             document.getElementById('sec-manual-status').value = 'ok'; document.getElementById('sec-inspectors').value = '';
+            fillSecInvInputs(emptyInventory());
             document.getElementById('section-form-title').innerHTML = '<i class="fa-solid fa-plus-circle text-oil-gold"></i><span>إضافة موقع جديد</span>';
             document.getElementById('section-form-modal').classList.remove('hidden');
         }
@@ -1107,6 +1729,7 @@
             document.getElementById('sec-rec-id').value = item.id; document.getElementById('sec-name').value = item.name; document.getElementById('sec-code').value = item.code;
             document.getElementById('sec-type').value = item.type; document.getElementById('sec-qty').value = item.qty || 1; document.getElementById('sec-last-date').value = item.lastDate;
             document.getElementById('sec-manual-status').value = item.manualStatus || 'ok'; document.getElementById('sec-inspectors').value = item.inspectors;
+            fillSecInvInputs(item.inventory || emptyInventory());
             document.getElementById('section-form-title').innerHTML = '<i class="fa-solid fa-pen text-oil-gold"></i><span>تعديل موقع</span>';
         }
 
@@ -1116,7 +1739,7 @@
             const payload = {
                 id: id || ('s' + Date.now()), name: document.getElementById('sec-name').value.trim(), code: document.getElementById('sec-code').value.trim().toUpperCase(),
                 type: document.getElementById('sec-type').value.trim(), qty: Number(document.getElementById('sec-qty').value) || 1, lastDate: document.getElementById('sec-last-date').value,
-                manualStatus: document.getElementById('sec-manual-status').value, inspectors: document.getElementById('sec-inspectors').value.trim()
+                manualStatus: document.getElementById('sec-manual-status').value, inspectors: document.getElementById('sec-inspectors').value.trim(), inventory: readSecInvInputs()
             };
             const list = sectionRecords[currentSectionKey] || [];
             sectionRecords[currentSectionKey] = id ? list.map(x => x.id === id ? payload : x) : [...list, payload];
@@ -1133,7 +1756,7 @@
             const item = (sectionRecords[currentSectionKey] || []).find(x => x.id === id);
             if (!item) return;
             const nextDate = addMonths(item.lastDate, 3);
-            const qrPayload = buildQRTargetUrl(item.code, nextDate, currentSectionKey, { name: item.name, type: item.type, qty: item.qty || 1, lastDate: item.lastDate, manualStatus: item.manualStatus, inspectors: item.inspectors });
+            const qrPayload = buildQRTargetUrl(item.code, nextDate, currentSectionKey, { name: item.name, type: item.type, qty: item.qty || 1, lastDate: item.lastDate, manualStatus: item.manualStatus, inspectors: item.inspectors, inventory: item.inventory || null });
             document.getElementById('qr-station-name').textContent = item.name; document.getElementById('qr-code-text').textContent = item.code;
             document.getElementById('qr-type-text').textContent = item.type; document.getElementById('qr-qty-text').textContent = item.qty || 1;
             document.getElementById('qr-next-text').textContent = nextDate; document.getElementById('qr-link-preview').textContent = qrPayload;
@@ -1309,6 +1932,7 @@
                 <p class="text-xs text-gray-600">الكود: <strong class="font-mono text-oil-green">${escapeHtml(item.code)}</strong> | النوع: <strong>${escapeHtml(typeLabel)}</strong> | العدد: <strong>${escapeHtml(qtyLabel)}</strong></p>
                 <p class="text-xs text-gray-600">آخر فحص: <strong class="font-mono">${escapeHtml(item.lastDate)}</strong> | الفحص القادم: <strong class="font-mono text-oil-dark">${escapeHtml(nextDate)}</strong></p>
                 <p class="text-xs text-gray-600">الكادر الفاحص: <strong>${escapeHtml(item.inspectors)}</strong></p>
+                ${renderInventoryChips(item.inventory)}
                 ${!subscriptionActive ? `<p class="text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2 mt-2">الاشتراك السنوي غير ساري — التعديل والتجديد متوقفان (العرض فقط).</p>` : ''}
             `;
             document.getElementById('qri-actions')?.classList.toggle('hidden', !subscriptionActive);
@@ -1410,7 +2034,7 @@
         }
 
         function triggerPrint(modeClass) {
-            document.body.classList.remove('printing-report', 'printing-foam', 'printing-qr');
+            document.body.classList.remove('printing-report', 'printing-foam', 'printing-qr', 'printing-inventory', 'printing-form');
             document.body.classList.add(modeClass);
             window.print();
             setTimeout(() => document.body.classList.remove(modeClass), 500);
@@ -1471,10 +2095,10 @@
                 <div style="direction:rtl;font-family:Cairo,sans-serif;">
                     <h2 style="text-align:center;color:${meta.color};margin-bottom:4px;">${escapeHtml(meta.title)}</h2>
                     <p style="text-align:center;font-size:13px;color:#374151;margin-bottom:6px;">${escapeHtml(cfg.title)} — ${escapeHtml(cfg.sub)}</p>
-                    <p style="text-align:center;font-size:12px;color:#6b7280;margin-bottom:14px;">
+                    <p style="text-align:center;font-size:13.5px;color:#6b7280;margin-bottom:14px;">
                         التاريخ: ${escapeHtml(new Date().toLocaleDateString('ar-IQ'))} | عدد السجلات: <strong>${filtered.length}</strong> | إجمالي المطافئ: <strong>${totalQty}</strong>
                     </p>
-                    <table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:12px;">
+                    <table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:13.5px;">
                         <thead style="background:${meta.color};color:#fff;">
                             <tr><th>#</th><th>المحطة</th><th>الكود</th><th>النوع والحجم</th><th>العدد</th><th>آخر فحص</th><th>الفحص القادم</th><th>الحالة</th><th>الكادر</th></tr>
                         </thead>
@@ -1499,7 +2123,7 @@
                 <div style="direction:rtl;font-family:Cairo,sans-serif;">
                     <h2 style="text-align:center;color:#0f3d5e;margin-bottom:4px;">تقرير منظومات الإطفاء الرغوية</h2>
                     <p style="text-align:center;font-size:13px;color:#555;margin-bottom:16px;">التصنيف الحالي: ${currentFoamTab === 'gov' ? 'المحطات الحكومية' : 'المحطات المشيدة'}</p>
-                    <table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:12px;">
+                    <table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:13.5px;">
                         <thead style="background:#1e293b;color:#fff;">
                             <tr><th>#</th><th>المحطة</th><th>الكود</th><th>السعة</th><th>المضخة</th><th>آخر فحص</th><th>الفحص القادم</th><th>الحالة</th></tr>
                         </thead>
@@ -1515,6 +2139,74 @@
                 </div>
             `;
             triggerPrint('printing-foam');
+        }
+
+
+        function printInventoryReport() {
+            const scope = document.getElementById('inv-scope-filter')?.value || 'all';
+            const scopeNames = {
+                all: 'جميع الأقسام (السجل العام + المحطات الحكومية + المحطات المشيدة + ساحات الغاز)',
+                ext: 'سجل المطافئ العام',
+                gov: 'المحطات الحكومية',
+                constructed: 'المحطات المشيدة',
+                gas: 'ساحات الغاز'
+            };
+            const totals = emptyInventory();
+
+            if (scope === 'all' || scope === 'ext') {
+                records.forEach(r => {
+                    const k = classifyExtRecordToInvKey(r);
+                    totals[k] += (Number(r.qty) || 1);
+                });
+            }
+            ['gov', 'constructed', 'gas'].forEach(secKey => {
+                if (scope === 'all' || scope === secKey) {
+                    (sectionRecords[secKey] || []).forEach(s => {
+                        const inv = s.inventory || emptyInventory();
+                        INV_TYPES.forEach(t => { totals[t.key] += (Number(inv[t.key]) || 0); });
+                    });
+                }
+            });
+
+            const grand = sumInventory(totals);
+            const cfg = getBrandConfig();
+            const area = document.getElementById('printable-inventory-area');
+            area.innerHTML = `
+                <div style="direction:rtl;font-family:Cairo,sans-serif;padding:8px;">
+                    <div style="text-align:center;border-bottom:3px solid #0b5d3b;padding-bottom:10px;margin-bottom:16px;">
+                        <h2 style="color:#0b5d3b;margin:0 0 4px 0;font-size:20px;">تقرير جرد مطافئ الحريق التفصيلي</h2>
+                        <p style="font-size:13px;color:#374151;margin:0 0 4px 0;">${escapeHtml(cfg.title)} — ${escapeHtml(cfg.sub)}</p>
+                        <p style="font-size:13.5px;color:#6b7280;margin:0;">
+                            النطاق: <strong>${escapeHtml(scopeNames[scope] || scopeNames.all)}</strong> | التاريخ: ${escapeHtml(new Date().toLocaleDateString('ar-IQ'))}
+                        </p>
+                    </div>
+                    <table border="1" cellspacing="0" cellpadding="8" style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px;">
+                        <thead style="background:#0b5d3b;color:#fff;">
+                            <tr>
+                                <th style="width:50px;text-align:center;">#</th>
+                                <th style="text-align:right;">النوع والحجم</th>
+                                <th style="width:120px;text-align:center;">العدد الكلي</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${INV_TYPES.map((t, i) => `
+                                <tr>
+                                    <td style="text-align:center;font-weight:bold;">${i + 1}</td>
+                                    <td style="font-weight:bold;color:#1f2937;">${escapeHtml(t.label)}</td>
+                                    <td style="text-align:center;font-weight:900;font-size:15px;">${totals[t.key]}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                        <tfoot>
+                            <tr style="background:#e8f5ee;font-weight:900;">
+                                <td colspan="2" style="text-align:right;color:#073f28;">المجموع الإجمالي لجميع المطافئ</td>
+                                <td style="text-align:center;font-size:16px;color:#0b5d3b;">${grand}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            `;
+            triggerPrint('printing-inventory');
         }
 
         function closeModal(id) {
@@ -1589,7 +2281,7 @@
                 qrPackedFallbackItem = {
                     id: 'packed', station: packedData.n || `محطة ${codeToUse}`, name: packedData.n || `محطة ${codeToUse}`,
                     code: codeToUse, type: packedData.t || 'مطفأة / منظومة', qty: Number(packedData.q) || 1,
-                    lastDate: packedData.l || params.get('next') || '', manualStatus: packedData.s || 'ok', inspectors: packedData.i || 'غير محدد'
+                    lastDate: packedData.l || params.get('next') || '', manualStatus: packedData.s || 'ok', inspectors: packedData.i || 'غير محدد', inventory: packedData.inv || null
                 };
                 activeQRTarget = { kind: 'packed', id: 'packed' };
                 renderQRStationOnlyCard({ kind: 'packed', item: qrPackedFallbackItem });
@@ -1648,11 +2340,494 @@
                 <p class="text-xs">النوع: <strong>${escapeHtml(typeText)}</strong> | العدد: <strong>${escapeHtml(item.qty || 1)}</strong></p>
                 <p class="text-xs">آخر فحص: <strong class="font-mono">${escapeHtml(item.lastDate)}</strong> | الفحص القادم: <strong class="font-mono text-oil-dark">${escapeHtml(nextDate)}</strong></p>
                 <p class="text-xs">الكادر الفاحص: <strong>${escapeHtml(item.inspectors)}</strong></p>
+                ${renderInventoryChips(item.inventory)}
                 ${subscriptionActive ? `
                     <button type="button" onclick="openQRInspectModal(activeQRTarget)" class="w-full mt-2 py-2.5 bg-oil-green hover:bg-oil-dark text-white font-bold rounded-xl text-xs">فتح نافذة الفحص والتعديل الإداري</button>
                     <button type="button" onclick="printScannedStationQR()" class="w-full mt-2 py-2.5 bg-oil-gold hover:bg-oil-goldHover text-white font-bold rounded-xl text-xs"><i class="fa-solid fa-print ml-1"></i>طباعة بطاقة QR للمحطة</button>
                 ` : `<div class="bg-red-50 border border-red-200 rounded-xl p-3 text-xs font-bold text-red-700 text-center">الاشتراك السنوي منتهي — التعديل والتجديد متوقفان.</div>`}
             `;
+        }
+
+
+        const STORAGE_OFFICIAL_FORMS = 'wasit_official_forms_1_11_v3';
+        const STORAGE_ACTIVITY_LOG = 'wasit_activity_log_v2';
+        const DEFAULT_OFFICIAL_FORMS = [{"id": "form_1", "no": "استمارة رقم (1)", "title": "موقف عجلات الإطفاء لشركات القطاع النفطي لسنة 2026", "period": "سنة 2026", "rows": [{"seq": "1", "equipment": "سيارة إطفاء", "count": "اثنان", "manufacturer": "مان جيمكس", "origin": "فرنسا", "chassis": "4*2", "year": "2015", "status": "صالحة", "agent": "ماء + رغوة", "location": "الساحة المجاورة لمحطة تعبئة الكوت القديمة الحكومية، محطة تعبئة الواسطي الحكومية", "notes": ""}, {"seq": "2", "equipment": "أرقام سيارة الإطفاء", "count": "1. 77620 / حكومي، 2. 77621 / حكومي", "manufacturer": "", "origin": "", "chassis": "", "year": "", "status": "", "agent": "", "location": "", "notes": ""}, {"seq": "3", "equipment": "حوضية ماء الإطفاء (ذات مضخة)", "count": "واحدة", "manufacturer": "فالفو", "origin": "سويدي", "chassis": "", "year": "2018", "status": "صالحة", "agent": "ماء", "location": "محطة تعبئة الواسطي — 77035 / حكومي", "notes": ""}]}, {"id": "form_2", "no": "استمارة (2)", "title": "موقف مواد ومعدات الإطفاء لسنة 2026/2", "period": "2026/2", "rows": [{"seq": "1", "material": "مسحوق جاف", "type": "ABC", "minLimit": "3000", "maxLimit": "4000", "actualStock": "كمية البودر الموجود الفعلي (3517) كغم", "notes": ""}, {"seq": "2", "material": "رغوة خفيفة", "type": "AFFF", "minLimit": "4000", "maxLimit": "7000", "actualStock": "كمية الرغوة الخفيفة (AFFF) الموجود الفعلي (5060) لتر في المخزن", "notes": ""}, {"seq": "3", "material": "خراطيم الإطفاء", "type": "مختلفة الأنواع", "minLimit": "40", "maxLimit": "80", "actualStock": "عدد هوزات الإطفاء (60) هوز", "notes": ""}]}, {"id": "form_3", "no": "استمارة رقم (3)", "title": "قاعدة بيانات مطافئ الحريق — 2026", "period": "2026", "rows": [{"location": "محطة الكوت القديمة", "p6_auto": "", "p6": "12", "p12": "3", "p50": "", "c6_auto": "2", "c6": "3", "c10": "7", "f50": "", "powder_cart": ""}, {"location": "محطة الكوت الجديدة", "p6_auto": "", "p6": "12", "p12": "3", "p50": "", "c6_auto": "2", "c6": "3", "c10": "4", "f50": "", "powder_cart": ""}, {"location": "منفذ غاز الكوت الجديدة", "p6_auto": "2", "p6": "3", "p12": "", "p50": "", "c6_auto": "", "c6": "", "c10": "", "f50": "", "powder_cart": ""}, {"location": "محطة الواسطي", "p6_auto": "", "p6": "13", "p12": "4", "p50": "", "c6_auto": "2", "c6": "3", "c10": "4", "f50": "", "powder_cart": ""}, {"location": "محطة سعيد بن جبير", "p6_auto": "", "p6": "12", "p12": "4", "p50": "", "c6_auto": "2", "c6": "3", "c10": "5", "f50": "", "powder_cart": ""}, {"location": "محطة بدرة", "p6_auto": "", "p6": "12", "p12": "3", "p50": "", "c6_auto": "2", "c6": "3", "c10": "4", "f50": "", "powder_cart": ""}, {"location": "محطة جصان", "p6_auto": "", "p6": "12", "p12": "3", "p50": "", "c6_auto": "2", "c6": "3", "c10": "4", "f50": "", "powder_cart": ""}, {"location": "محطة النعمانية", "p6_auto": "", "p6": "12", "p12": "3", "p50": "", "c6_auto": "2", "c6": "3", "c10": "4", "f50": "", "powder_cart": ""}, {"location": "محطة الزبيدية", "p6_auto": "", "p6": "12", "p12": "3", "p50": "", "c6_auto": "1", "c6": "3", "c10": "5", "f50": "", "powder_cart": ""}, {"location": "محطة الشحيمية", "p6_auto": "", "p6": "12", "p12": "3", "p50": "", "c6_auto": "2", "c6": "3", "c10": "5", "f50": "", "powder_cart": ""}, {"location": "محطة العزيزية القديمة", "p6_auto": "", "p6": "12", "p12": "4", "p50": "", "c6_auto": "", "c6": "3", "c10": "6", "f50": "", "powder_cart": ""}, {"location": "محطة الحفرية", "p6_auto": "", "p6": "12", "p12": "3", "p50": "", "c6_auto": "", "c6": "3", "c10": "3", "f50": "", "powder_cart": ""}, {"location": "محطة شيخ سعد", "p6_auto": "", "p6": "12", "p12": "3", "p50": "", "c6_auto": "", "c6": "3", "c10": "6", "f50": "", "powder_cart": ""}, {"location": "محطة الصويرة القديمة", "p6_auto": "", "p6": "12", "p12": "3", "p50": "", "c6_auto": "", "c6": "3", "c10": "5", "f50": "", "powder_cart": ""}, {"location": "محطة درة واسط الحكومية", "p6_auto": "", "p6": "17", "p12": "3", "p50": "", "c6_auto": "2", "c6": "3", "c10": "4", "f50": "عربة رغوة 250 لتر", "powder_cart": ""}, {"location": "مركز توزيع الكوت القديم", "p6_auto": "", "p6": "12", "p12": "3", "p50": "", "c6_auto": "", "c6": "3", "c10": "7", "f50": "", "powder_cart": ""}, {"location": "مركز توزيع الصويرة", "p6_auto": "", "p6": "2", "p12": "8", "p50": "", "c6_auto": "", "c6": "11", "c10": "9", "f50": "", "powder_cart": ""}, {"location": "مقر فرع واسط", "p6_auto": "23", "p6": "1", "p12": "2", "p50": "", "c6_auto": "3", "c6": "2", "c10": "1", "f50": "", "powder_cart": "عربة 250 كغم"}, {"location": "مقر شعبة النقل", "p6_auto": "2", "p6": "", "p12": "", "p50": "", "c6_auto": "", "c6": "1", "c10": "", "f50": "", "powder_cart": ""}, {"location": "مقر وحدة نفط التوزيع", "p6_auto": "", "p6": "13", "p12": "3", "p50": "", "c6_auto": "3", "c6": "3", "c10": "4", "f50": "", "powder_cart": ""}, {"location": "محطة الموفقية الجديدة", "p6_auto": "", "p6": "1", "p12": "4", "p50": "", "c6_auto": "", "c6": "2", "c10": "", "f50": "", "powder_cart": ""}, {"location": "مقر القسم الفني + شعبة التجهيز", "p6_auto": "", "p6": "7", "p12": "1", "p50": "3", "c6_auto": "", "c6": "2", "c10": "", "f50": "", "powder_cart": ""}, {"location": "كرفانات الشعبة الفنية", "p6_auto": "", "p6": "", "p12": "", "p50": "1", "c6_auto": "", "c6": "", "c10": "", "f50": "", "powder_cart": ""}, {"location": "مخزن المواد العامة", "p6_auto": "10", "p6": "", "p12": "", "p50": "", "c6_auto": "", "c6": "", "c10": "", "f50": "", "powder_cart": ""}]}, {"id": "form_4", "no": "استمارة رقم (4)", "title": "مضخات الإطفاء لسنة 2026", "period": "2026", "rows": [{"seq": "1", "location": "محطة جصان الحكومية", "diesel": "1", "electric": "1", "jockey": "1", "statusDiesel": "عاملة", "statusElectric": "عاملة", "statusJockey": "عاملة", "need": "مستوفي"}, {"seq": "2", "location": "محطة الزبيدية الحكومية", "diesel": "1", "electric": "1", "jockey": "1", "statusDiesel": "عاملة", "statusElectric": "عاملة", "statusJockey": "عاملة", "need": "مستوفي"}, {"seq": "3", "location": "محطة الكوت الجديدة الحكومية", "diesel": "1", "electric": "1", "jockey": "1", "statusDiesel": "عاملة", "statusElectric": "عاملة", "statusJockey": "عاملة", "need": "مستوفي"}, {"seq": "4", "location": "محطة درة واسط الحكومية", "diesel": "1", "electric": "1", "jockey": "1", "statusDiesel": "عاملة", "statusElectric": "عاملة", "statusJockey": "عاملة", "need": "مستوفي"}]}, {"id": "form_5", "no": "استمارة رقم (5)", "title": "منظومة الإطفاء الثابتة (مدفع + فوهات) لسنة 2026", "period": "2026", "rows": [{"seq": "1", "location": "مركز توزيع الكوت القديم", "cannons": "2", "nozzles": "1", "statusCannon": "عاطل", "statusNozzle": "فوهات", "notes": "المنظومة قديمة ومتهالكة والموقع غير مستملك متهالك بالكامل وحاليا متوقف عن العمل"}]}, {"id": "form_6", "no": "استمارة رقم (6)", "title": "خزانات وأحواض ماء الإطفاء لسنة 2026", "period": "2026", "rows": [{"seq": "1", "location": "محطة جصان", "count": "1", "capacity": "27000", "status": "يعمل", "need": "مستوفي", "notes": ""}, {"seq": "2", "location": "محطة الزبيدية", "count": "1", "capacity": "40000", "status": "يعمل", "need": "مستوفي", "notes": ""}, {"seq": "3", "location": "محطة الكوت الجديدة", "count": "1", "capacity": "27000", "status": "يعمل", "need": "مستوفي", "notes": ""}, {"seq": "4", "location": "محطة درة واسط", "count": "1", "capacity": "27000", "status": "يعمل", "need": "مستوفي", "notes": ""}]}, {"id": "form_7", "no": "استمارة رقم (7)", "title": "منظومات الإطفاء المائية الرغوية في المواقع النفطية لسنة 2026", "period": "2026", "rows": [{"seq": "1", "location": "محطة درة واسط", "type": "مائية * رغوية", "agent": "رغوة", "status": "عاملة", "notes": ""}, {"seq": "2", "location": "محطة جصان", "type": "مائية * رغوية", "agent": "رغوة", "status": "عاملة", "notes": ""}, {"seq": "3", "location": "محطة الكوت الجديدة", "type": "مائية * رغوية", "agent": "رغوة", "status": "عاملة", "notes": ""}, {"seq": "4", "location": "محطة الزبيدية", "type": "مائية * رغوية", "agent": "رغوة", "status": "عاملة", "notes": ""}, {"seq": "5", "location": "محطة الصويرة القديمة", "type": "مائية * رغوية", "agent": "رغوة", "status": "عاملة", "notes": "تم إعلانها وبسبب تغير أسعار الأسواق المحلية أدى إلى إعادة التسعير وبندرجة ضمن خطة الشعبة لهذا العام."}, {"seq": "6", "location": "مركز توزيع الصويرة", "type": "", "agent": "", "status": "", "notes": "بانتظار المصادقة على المخططات وجداول الكميات."}, {"seq": "7", "location": "محطة الشحيمية", "type": "", "agent": "", "status": "", "notes": "قيد الحالة المشروع / مدرجة ضمن المحطات."}, {"seq": "8", "location": "محطة الواسطي", "type": "", "agent": "", "status": "", "notes": "يتوفر فيها سيارة إطفاء / علما أنها محالة إلى الإزالة وتحتوي مضختها الجديدة على منظومة إطفاء متكاملة."}, {"seq": "9", "location": "محطة بدرة", "type": "مائية * رغوية", "agent": "رغوة", "status": "مشروع قيد التنفيذ", "notes": "تم المباشرة بإنشاء محطة بدرة الجديدة وحاليا قيد الإنشاء وتم إضافة منظومة إطفاء متكاملة لمتطلبات الموقع الجديد."}, {"seq": "10", "location": "محطة العزة", "type": "مائية * رغوية", "agent": "رغوة", "status": "مشروع قيد التنفيذ", "notes": "المشروع جديد في مرحلة التنفيذ لدرجة ضمن المحطات."}, {"seq": "11", "location": "محطة الدجيلي", "type": "مائية * رغوية", "agent": "رغوة", "status": "مشروع قيد المصادقة", "notes": "المشروع جديد في مرحلة المصادقة لدرجة ضمن المحطات."}, {"seq": "12", "location": "محطة شيخ سعد", "type": "", "agent": "", "status": "", "notes": "مصادقة ضمن المحطات الجديدة بتطوير الموقع."}, {"seq": "13", "location": "مركز توزيع الكوت القديم", "type": "", "agent": "", "status": "", "notes": "متوقف عن الخدمة."}, {"seq": "14", "location": "محطة سعيد بن جبير", "type": "", "agent": "", "status": "", "notes": "المشروع في مرحلة الإحالة لدرجة ضمن المحطات."}, {"seq": "15", "location": "محطة النعمانية", "type": "", "agent": "", "status": "", "notes": "ضمن خطة الشعبة حال إكمال مخططات تطوير."}, {"seq": "16", "location": "محطة الحفرية", "type": "", "agent": "", "status": "", "notes": "ضمن خطة الشعبة حال توفر المخططات الخاصة بتطوير الموقع."}, {"seq": "17", "location": "محطة العزيزية الجديدة", "type": "", "agent": "", "status": "", "notes": "محالة إلى لجنة المشتريات — تم إعلانها وبسبب تغير أسعار الأسواق المحلية أدى إلى إعادة التسعير وحاليا في مرحلة طلب التخصيص المالي."}]}, {"id": "form_8", "no": "استمارة رقم (8)", "title": "شبكة ماء الإطفاء + منظومات التبريد لسنة 2026", "period": "2026", "rows": [{"seq": "1", "location": "محطة الكوت الجديدة", "networkStatus": "عاملة", "coolingStatus": "عاملة", "notes": "منصوبة على منظومة تجهيز الغاز السائل"}]}, {"id": "form_9", "no": "استمارة رقم (9)", "title": "منظومات الإنذار عن الحريق لسنة 2026", "period": "2026", "rows": [{"seq": "1", "location": "محطة الكوت القديمة", "count": "1", "type": "الأبنية وسقائف التجهيز", "status": "صالحة"}, {"seq": "2", "location": "محطة الكوت الجديدة", "count": "1", "type": "الأبنية وسقائف التجهيز", "status": "صالحة"}, {"seq": "3", "location": "محطة شيخ سعد", "count": "1", "type": "الأبنية وسقائف التجهيز", "status": "صالحة"}, {"seq": "4", "location": "محطة سعيد بن جبير", "count": "1", "type": "الأبنية وسقائف التجهيز", "status": "صالحة"}, {"seq": "5", "location": "محطة الموفقية", "count": "1", "type": "الأبنية وسقائف التجهيز", "status": "صالحة"}, {"seq": "6", "location": "مركز توزيع الكوت القديم", "count": "1", "type": "الأبنية وسقائف التجهيز", "status": "صالحة"}, {"seq": "7", "location": "محطة العزيزية القديمة", "count": "1", "type": "الأبنية وسقائف التجهيز", "status": "متوقف عن الخدمة"}, {"seq": "8", "location": "محطة العزيزية الجديدة", "count": "1", "type": "الأبنية وسقائف التجهيز", "status": "صالحة"}, {"seq": "9", "location": "محطة درة واسط", "count": "1", "type": "الأبنية وسقائف التجهيز", "status": "صالحة"}, {"seq": "10", "location": "محطة العامرية", "count": "1", "type": "الأبنية وسقائف التجهيز", "status": "صالحة"}, {"seq": "11", "location": "محطة بدرة", "count": "1", "type": "الأبنية وسقائف التجهيز", "status": "صالحة"}, {"seq": "12", "location": "محطة الحفرية", "count": "1", "type": "الأبنية وسقائف التجهيز", "status": "صالحة"}, {"seq": "13", "location": "محطة جصان", "count": "1", "type": "الأبنية وسقائف التجهيز", "status": "صالحة"}, {"seq": "14", "location": "مركز توزيع الصويرة", "count": "1", "type": "الأبنية وسقائف التجهيز", "status": "صالحة"}, {"seq": "15", "location": "محطة الصويرة القديمة", "count": "1", "type": "الأبنية وسقائف التجهيز", "status": "صالحة"}, {"seq": "16", "location": "بناية فرع واسط", "count": "1", "type": "الأبنية وسقائف التجهيز", "status": "صالحة"}, {"seq": "17", "location": "محطة الموفقية", "count": "1", "type": "الأبنية وسقائف التجهيز", "status": "صالحة"}, {"seq": "18", "location": "محطة الشحيمية", "count": "1", "type": "الأبنية وسقائف التجهيز", "status": "صالحة"}, {"seq": "19", "location": "شعبة النقل", "count": "1", "type": "الأبنية", "status": "صالحة"}, {"seq": "20", "location": "محطة الزبيدية", "count": "1", "type": "الأبنية وسقائف التجهيز", "status": "صالحة"}, {"seq": "21", "location": "محطة الواسطي", "count": "1", "type": "الأبنية وسقائف التجهيز", "status": "صالحة"}, {"seq": "22", "location": "محطة أم هليل", "count": "1", "type": "الأبنية وسقائف التجهيز", "status": "صالحة"}, {"seq": "23", "location": "محطة الدجيلي", "count": "1", "type": "الأبنية وسقائف التجهيز", "status": "صالحة"}, {"seq": "24", "location": "محطة العزة", "count": "1", "type": "الأبنية وسقائف التجهيز", "status": "صالحة"}, {"seq": "25", "location": "كرفانات الشعبة الفنية", "count": "1", "type": "", "status": "صالحة"}, {"seq": "26", "location": "كرفانات وحدة نفط النعمانية", "count": "1", "type": "", "status": "مشروع / قيد التنفيذ"}, {"seq": "27", "location": "كرفانات وحدة نفط الصويرة", "count": "1", "type": "", "status": "مشروع / قيد التنفيذ"}, {"seq": "28", "location": "مخزن المواد", "count": "1", "type": "", "status": "صالحة"}]}, {"id": "form_10", "no": "استمارة رقم (10)", "title": "قاعدة بيانات مضخات الإطفاء لسنة 2026", "period": "2026", "rows": [{"seq": "1", "branch": "فرع واسط", "location": "محطة الكوت الجديدة", "pumpType": "ثابتة", "status": "فعالة", "category": "ديزل", "manufacturer": "ايطالي", "origin": "ايطالي", "serial": "-------", "installDate": "2024", "receiveDate": "2024", "power": "50 HP", "flow": "66 M3/ساعة", "pressure": "8.75 بار", "waterTank": "27 الف لتر", "foamTank": "1000 لتر"}, {"seq": "1", "branch": "فرع واسط", "location": "محطة الكوت الجديدة", "pumpType": "ثابتة", "status": "فعالة", "category": "كهربائي", "manufacturer": "ايطالي", "origin": "ايطالي", "serial": "-------", "installDate": "", "receiveDate": "", "power": "37 KW", "flow": "66 M3/ساعة", "pressure": "8.75 بار", "waterTank": "27 الف لتر", "foamTank": "1000 لتر"}, {"seq": "1", "branch": "فرع واسط", "location": "محطة الكوت الجديدة", "pumpType": "ثابتة", "status": "فعالة", "category": "جوكي", "manufacturer": "ايطالي", "origin": "ايطالي", "serial": "-------", "installDate": "", "receiveDate": "", "power": "2.2 kw", "flow": "10 M3/ساعة", "pressure": "10 بار", "waterTank": "27 الف لتر", "foamTank": "1000 لتر"}, {"seq": "2", "branch": "فرع واسط", "location": "محطة جصان الحكومية", "pumpType": "ثابتة", "status": "فعالة", "category": "ديزل", "manufacturer": "الماني", "origin": "الماني", "serial": "-------", "installDate": "2023", "receiveDate": "2023", "power": "50 HP", "flow": "66 M3/ساعة", "pressure": "8.75 بار", "waterTank": "27 الف لتر", "foamTank": "1000 لتر"}, {"seq": "2", "branch": "فرع واسط", "location": "محطة جصان الحكومية", "pumpType": "ثابتة", "status": "فعالة", "category": "كهربائي", "manufacturer": "ايطالي", "origin": "ايطالي", "serial": "-------", "installDate": "", "receiveDate": "", "power": "37 KW", "flow": "66 M3/ساعة", "pressure": "8.75 بار", "waterTank": "27 الف لتر", "foamTank": "1000 لتر"}, {"seq": "2", "branch": "فرع واسط", "location": "محطة جصان الحكومية", "pumpType": "ثابتة", "status": "فعالة", "category": "جوكي", "manufacturer": "ايطالي", "origin": "ايطالي", "serial": "-------", "installDate": "", "receiveDate": "", "power": "2.2 kw", "flow": "10 M3/ساعة", "pressure": "10 بار", "waterTank": "27 الف لتر", "foamTank": "1000 لتر"}, {"seq": "3", "branch": "فرع واسط", "location": "محطة الزبيدية الحكومية", "pumpType": "ثابتة", "status": "فعالة", "category": "ديزل", "manufacturer": "ايطالي", "origin": "ايطالي", "serial": "-------", "installDate": "2024", "receiveDate": "2024", "power": "50 HP", "flow": "66 M3/ساعة", "pressure": "8.75 بار", "waterTank": "27 الف لتر", "foamTank": "1000 لتر"}, {"seq": "3", "branch": "فرع واسط", "location": "محطة الزبيدية الحكومية", "pumpType": "ثابتة", "status": "فعالة", "category": "كهربائي", "manufacturer": "ايطالي", "origin": "ايطالي", "serial": "-------", "installDate": "", "receiveDate": "", "power": "37 KW", "flow": "66 M3/ساعة", "pressure": "8.75 بار", "waterTank": "27 الف لتر", "foamTank": "1000 لتر"}, {"seq": "3", "branch": "فرع واسط", "location": "محطة الزبيدية الحكومية", "pumpType": "ثابتة", "status": "فعالة", "category": "جوكي", "manufacturer": "ايطالي", "origin": "ايطالي", "serial": "-------", "installDate": "", "receiveDate": "", "power": "2.2 kw", "flow": "10 M3/ساعة", "pressure": "10 بار", "waterTank": "27 الف لتر", "foamTank": "1000 لتر"}, {"seq": "4", "branch": "فرع واسط", "location": "محطة درة واسط الحكومية", "pumpType": "ثابتة", "status": "فعالة", "category": "ديزل", "manufacturer": "ايطالي", "origin": "ايطالي", "serial": "-------", "installDate": "2025", "receiveDate": "2025", "power": "50 HP", "flow": "66 M3/ساعة", "pressure": "8.75 بار", "waterTank": "27 الف لتر", "foamTank": "1000 لتر"}, {"seq": "4", "branch": "فرع واسط", "location": "محطة درة واسط الحكومية", "pumpType": "ثابتة", "status": "فعالة", "category": "كهربائي", "manufacturer": "ايطالي", "origin": "ايطالي", "serial": "-------", "installDate": "", "receiveDate": "", "power": "37 KW", "flow": "66 M3/ساعة", "pressure": "8.75 بار", "waterTank": "27 الف لتر", "foamTank": "1000 لتر"}, {"seq": "4", "branch": "فرع واسط", "location": "محطة درة واسط الحكومية", "pumpType": "ثابتة", "status": "فعالة", "category": "جوكي", "manufacturer": "ايطالي", "origin": "ايطالي", "serial": "-------", "installDate": "", "receiveDate": "", "power": "2.2 kw", "flow": "10 M3/ساعة", "pressure": "10 بار", "waterTank": "27 الف لتر", "foamTank": "1000 لتر"}]}, {"id": "form_11", "no": "استمارة رقم (11)", "title": "مبالغ أعمال الشعبة من استحصال عكس الكثافة لسنة 2026", "period": "2026", "rows": [{"seq": "1", "amount": "3437500", "month": "شهر تشرين الأول", "notes": "مبالغ أعمال شعبتنا من استحصال عكس الكثافة لشهر العاشر / 2026"}, {"seq": "2", "amount": "5625000", "month": "شهر تشرين الثاني", "notes": "مبالغ أعمال شعبتنا من استحصال عكس الكثافة لشهر الحادي عشر / 2026"}]}];
+        const DEFAULT_ACTIVITY_LOG = {"title": "استمارة توثيق نشاط السلامة والإطفاء", "period": "من 2026/5/1 لغاية 2026/11/30", "items": [{"seq": "1", "activity": "عدد زيارات كادر صيانة المطافئ لمحطات الوقود الحكومية والأهلية في شركتنا", "total": "170"}, {"seq": "2", "activity": "عدد جولات الفحص الدوري لمنظومات الإطفاء الحكومية والأهلية في شركتنا", "total": "138"}, {"seq": "3", "activity": "عدد المواقع النفطية الحكومية التي تمت صيانة مطافئ الغير تابعة لشركتنا", "total": "لا يوجد"}, {"seq": "4", "activity": "مراقبة تصاريح العمل", "total": "3"}, {"seq": "5", "activity": "عدد حوادث الحرائق التي تم الاشتراك في إخمادها", "total": "2"}, {"seq": "6", "activity": "عدد تصاريح العمل الممنوحة", "total": "7"}, {"seq": "7", "activity": "كشف السلامة الدوري", "total": "127"}, {"seq": "8", "activity": "كشف السلامة للمحطات الأهلية والمؤجرة (متطلبات تجدد العقود)", "total": "9"}, {"seq": "9", "activity": "عدد منظومات الإطفاء التي تم نصبها في المواقع الحكومية والأهلية", "total": "47"}, {"seq": "10", "activity": "عدد منظومات الإنذار التي تم نصبها في المواقع الحكومية والأهلية", "total": "60"}, {"seq": "11", "activity": "لقاح الإنفلونزا", "total": "70"}, {"seq": "12", "activity": "ممارسة خطة الطوارئ المنفذة بموجب الخطة السنوية", "total": "3"}]};
+
+        let officialForms = parseJsonSafe(STORAGE_OFFICIAL_FORMS, DEFAULT_OFFICIAL_FORMS);
+        let activityLogData = parseJsonSafe(STORAGE_ACTIVITY_LOG, DEFAULT_ACTIVITY_LOG);
+        let activeOfficialFormId = null;
+
+        function toggleOfficialFormsPanel() {
+            const panel = document.getElementById('official-forms-panel');
+            if (panel) panel.classList.toggle('hidden');
+        }
+
+        function renderOfficialFormsGrid() {
+            const grid = document.getElementById('official-forms-grid');
+            if (!grid) return;
+            const q = (document.getElementById('forms-search-input')?.value || '').trim().toLowerCase();
+            const list = officialForms.filter(f => !q || `${f.no} ${f.title}`.toLowerCase().includes(q));
+            const countLbl = document.getElementById('forms-count-label');
+            if (countLbl) countLbl.textContent = list.length;
+            renderInlineFormsWorkspace();
+            if (!list.length) {
+                grid.innerHTML = '<div class="col-span-full text-center py-6 text-xs font-bold text-gray-500">لا توجد استمارات مطابقة للبحث.</div>';
+                return;
+            }
+            grid.innerHTML = list.map(f => `
+                <div class="rounded-xl border border-gray-200 bg-gray-50/70 hover:bg-emerald-50/50 hover:border-oil-green/40 p-3.5 flex flex-col justify-between gap-3 transition">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="px-2 py-0.5 rounded-md bg-oil-green text-white text-[11px] font-black">${escapeHtml(f.no)}</span>
+                            <span class="text-[11px] font-bold text-gray-500">${f.rows.length} سجل</span>
+                        </div>
+                        <h3 class="text-xs sm:text-sm font-black text-gray-900 leading-snug">${escapeHtml(f.title)}</h3>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="openOfficialFormModal('${escapeHtml(f.id)}')" class="flex-1 py-1.5 px-3 rounded-lg bg-oil-green hover:bg-oil-dark text-white text-xs font-bold transition">
+                            فتح وتعديل
+                        </button>
+                        <button type="button" onclick="openOfficialFormModal('${escapeHtml(f.id)}', true)" title="طباعة" class="py-1.5 px-2.5 rounded-lg bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 text-xs font-bold">
+                            <i class="fa-solid fa-print"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openOfficialFormModal(id, autoPrint = false) {
+            if (!subscriptionActive) return;
+            const form = officialForms.find(f => f.id === id);
+            if (!form) return;
+            activeOfficialFormId = id;
+            document.getElementById('ofm-title').textContent = `${form.no} — ${form.title}`;
+            document.getElementById('ofm-sub').textContent = `شركة توزيع المنتجات النفطية / فرع واسط — شعبة السلامة والإطفاء (${form.period || '2026'})`;
+            renderOfficialFormTable(form);
+            document.getElementById('official-form-modal').classList.remove('hidden');
+            if (autoPrint) setTimeout(() => printOfficialForm(), 150);
+        }
+
+        function getFormColumns(formId) {
+            switch (formId) {
+                case 'form_1': return [
+                    { k: 'seq', label: 'ت' }, { k: 'equipment', label: 'نوع المعدة' }, { k: 'count', label: 'العدد' },
+                    { k: 'manufacturer', label: 'الشركة المصنعة' }, { k: 'origin', label: 'بلد المنشأ' }, { k: 'chassis', label: 'نوع الشاصي' },
+                    { k: 'year', label: 'سنة الصنع' }, { k: 'status', label: 'الحالة التشغيلية' }, { k: 'agent', label: 'مادة الإطفاء' },
+                    { k: 'location', label: 'الموقع' }, { k: 'notes', label: 'الملاحظات' }
+                ];
+                case 'form_2': return [
+                    { k: 'seq', label: 'ت' }, { k: 'material', label: 'المادة' }, { k: 'type', label: 'النوع' },
+                    { k: 'minLimit', label: 'الحد الأدنى' }, { k: 'maxLimit', label: 'الحد الأعلى' },
+                    { k: 'actualStock', label: 'الموجود الفعلي' }, { k: 'notes', label: 'الملاحظات' }
+                ];
+                case 'form_3': return [
+                    { k: 'location', label: 'الموقع' }, { k: 'p6_auto', label: '6 كغم auto' }, { k: 'p6', label: '6 كغم' },
+                    { k: 'p12', label: '12 كغم' }, { k: 'p50', label: '50 كغم' }, { k: 'c6_auto', label: 'CO2 6 auto' },
+                    { k: 'c6', label: 'CO2 6' }, { k: 'c10', label: 'CO2 10' }, { k: 'f50', label: '50 لتر رغوة' },
+                    { k: 'powder_cart', label: 'عربة / ملاحظات' }
+                ];
+                case 'form_4': return [
+                    { k: 'seq', label: 'ت' }, { k: 'location', label: 'الموقع' }, { k: 'diesel', label: 'ديزل' },
+                    { k: 'electric', label: 'كهربائية' }, { k: 'jockey', label: 'جوكي' }, { k: 'statusDiesel', label: 'حالة الديزل' },
+                    { k: 'statusElectric', label: 'حالة الكهربائية' }, { k: 'statusJockey', label: 'حالة الجوكي' }, { k: 'need', label: 'الاحتياج الفعلي' }
+                ];
+                case 'form_5': return [
+                    { k: 'seq', label: 'ت' }, { k: 'location', label: 'الموقع' }, { k: 'cannons', label: 'عدد مدافع' },
+                    { k: 'nozzles', label: 'عدد فوهات' }, { k: 'statusCannon', label: 'حالة المدافع' }, { k: 'statusNozzle', label: 'فوهات' },
+                    { k: 'notes', label: 'الملاحظات' }
+                ];
+                case 'form_6': return [
+                    { k: 'seq', label: 'ت' }, { k: 'location', label: 'الموقع' }, { k: 'count', label: 'العدد' },
+                    { k: 'capacity', label: 'السعة (م3)' }, { k: 'status', label: 'الحالة التشغيلية' }, { k: 'need', label: 'الاحتياج الفعلي' },
+                    { k: 'notes', label: 'الملاحظات' }
+                ];
+                case 'form_7': return [
+                    { k: 'seq', label: 'ت' }, { k: 'location', label: 'الموقع' }, { k: 'type', label: 'نوع المنظومة' },
+                    { k: 'agent', label: 'نوع مادة الإطفاء' }, { k: 'status', label: 'الحالة التشغيلية' }, { k: 'notes', label: 'الملاحظات' }
+                ];
+                case 'form_8': return [
+                    { k: 'seq', label: 'ت' }, { k: 'location', label: 'الموقع' }, { k: 'networkStatus', label: 'شبكة ماء الإطفاء' },
+                    { k: 'coolingStatus', label: 'منظومات التبريد' }, { k: 'notes', label: 'الملاحظات' }
+                ];
+                case 'form_10': return [
+                    { k: 'seq', label: 'ت' }, { k: 'branch', label: 'الفرع' }, { k: 'location', label: 'الموقع' },
+                    { k: 'pumpType', label: 'نوع المضخة' }, { k: 'status', label: 'حالة المضخة' }, { k: 'category', label: 'فئة المضخة' },
+                    { k: 'manufacturer', label: 'الشركة المصنعة' }, { k: 'origin', label: 'بلد المنشأ' }, { k: 'serial', label: 'الرقم التسلسلي' },
+                    { k: 'installDate', label: 'تاريخ التركيب (ثابتة)' }, { k: 'receiveDate', label: 'تاريخ الاستلام (متنقلة)' },
+                    { k: 'power', label: 'قدرة المضخة' }, { k: 'flow', label: 'التدفق / لتر' }, { k: 'pressure', label: 'الضغط / بار' },
+                    { k: 'waterTank', label: 'سعة خزان الماء' }, { k: 'foamTank', label: 'سعة خزان الرغوة' }
+                ];
+                case 'form_11': return [
+                    { k: 'seq', label: 'ت' }, { k: 'amount', label: 'المبلغ' },
+                    { k: 'month', label: 'الشهر' }, { k: 'notes', label: 'الملاحظات' }
+                ];
+                case 'form_9':
+                default: return [
+                    { k: 'seq', label: 'ت' }, { k: 'location', label: 'الموقع' }, { k: 'count', label: 'العدد' },
+                    { k: 'type', label: 'نوع منظومة الإنذار' }, { k: 'status', label: 'الملاحظات / الحالة' }
+                ];
+            }
+        }
+
+        function renderOfficialFormTable(form) {
+            const cols = getFormColumns(form.id);
+            const body = document.getElementById('ofm-body');
+            body.innerHTML = `
+                <div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-3 mb-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                    <div>
+                        <label class="block font-bold text-gray-700 mb-1">عنوان الاستمارة</label>
+                        <input id="ofm-edit-title" type="text" value="${escapeHtml(form.title || '')}" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white font-bold">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-700 mb-1">الفترة / السنة</label>
+                        <input id="ofm-edit-period" type="text" value="${escapeHtml(form.period || '')}" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white font-mono">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-700 mb-1">ملاحظات / تواقيع الاستمارة</label>
+                        <input id="ofm-edit-notes" type="text" value="${escapeHtml(form.footerNotes || '')}" placeholder="مثال: مسؤول وحدة الإطفاء / مدير الشعبة" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white">
+                    </div>
+                </div>
+                <table class="w-full text-sm border-collapse border border-gray-300">
+                    <thead class="bg-oil-green text-white">
+                        <tr>
+                            ${cols.map(c => `<th class="border border-emerald-900/30 px-2 py-2 text-right">${escapeHtml(c.label)}</th>`).join('')}
+                            <th class="border border-emerald-900/30 px-2 py-2 text-center w-12">حذف</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ofm-tbody">
+                        ${form.rows.map((r, rIdx) => `
+                            <tr class="hover:bg-gray-50">
+                                ${cols.map(c => `
+                                    <td class="border border-gray-200 p-1">
+                                        <input type="text" data-r="${rIdx}" data-k="${escapeHtml(c.k)}" value="${escapeHtml(r[c.k] || '')}" class="w-full px-2 py-1.5 border border-gray-200 rounded text-sm font-semibold focus:border-oil-green focus:outline-none">
+                                    </td>
+                                `).join('')}
+                                <td class="border border-gray-200 p-1 text-center">
+                                    <button type="button" onclick="removeOfficialFormRow(${rIdx})" class="text-red-600 hover:bg-red-50 p-1 rounded"><i class="fa-solid fa-trash"></i></button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function collectOfficialFormRows(form) {
+            const cols = getFormColumns(form.id);
+            const tbody = document.getElementById('ofm-tbody');
+            if (!tbody) return form.rows;
+            const trs = [...tbody.querySelectorAll('tr')];
+            return trs.map((tr, i) => {
+                const rowObj = {};
+                cols.forEach(c => {
+                    const inp = tr.querySelector(`input[data-k="${c.k}"]`);
+                    rowObj[c.k] = inp ? inp.value.trim() : '';
+                });
+                if (!rowObj.seq && cols[0]?.k === 'seq') rowObj.seq = String(i + 1);
+                return rowObj;
+            });
+        }
+
+        function addOfficialFormRow() {
+            const form = officialForms.find(f => f.id === activeOfficialFormId);
+            if (!form) return;
+            form.rows = collectOfficialFormRows(form);
+            form.rows.push({ seq: String(form.rows.length + 1), location: '' });
+            renderOfficialFormTable(form);
+        }
+
+        function removeOfficialFormRow(idx) {
+            const form = officialForms.find(f => f.id === activeOfficialFormId);
+            if (!form) return;
+            form.rows = collectOfficialFormRows(form);
+            form.rows.splice(idx, 1);
+            renderOfficialFormTable(form);
+        }
+
+        function saveOfficialForm() {
+            const form = officialForms.find(f => f.id === activeOfficialFormId);
+            if (!form) return;
+            const tInp = document.getElementById('ofm-edit-title');
+            const pInp = document.getElementById('ofm-edit-period');
+            const nInp = document.getElementById('ofm-edit-notes');
+            if (tInp && tInp.value.trim()) form.title = tInp.value.trim();
+            if (pInp) form.period = pInp.value.trim();
+            if (nInp) form.footerNotes = nInp.value.trim();
+            form.rows = collectOfficialFormRows(form);
+            safeStorageSet(STORAGE_OFFICIAL_FORMS, JSON.stringify(officialForms));
+            document.getElementById('ofm-title').textContent = `${form.no} — ${form.title}`;
+            renderOfficialFormsGrid();
+            alert('تم حفظ تعديلات الاستمارة بنجاح.');
+        }
+
+        function resetOfficialForm() {
+            const def = DEFAULT_OFFICIAL_FORMS.find(f => f.id === activeOfficialFormId);
+            if (!def || !confirm('استعادة البيانات الافتراضية لهذه الاستمارة؟')) return;
+            officialForms = officialForms.map(f => f.id === activeOfficialFormId ? JSON.parse(JSON.stringify(def)) : f);
+            safeStorageSet(STORAGE_OFFICIAL_FORMS, JSON.stringify(officialForms));
+            renderOfficialFormsGrid();
+            openOfficialFormModal(activeOfficialFormId);
+        }
+
+        
+        let formPrintScale = 1.15;
+        function updateFormFontScale(val) {
+            formPrintScale = parseFloat(val) || 1.15;
+            const area = document.getElementById('printable-form-area');
+            if (area) area.style.zoom = String(formPrintScale);
+        }
+
+        function printOfficialForm() {
+            const form = officialForms.find(f => f.id === activeOfficialFormId);
+            if (!form) return;
+            form.rows = collectOfficialFormRows(form);
+            const cols = getFormColumns(form.id);
+            const cfg = getBrandConfig();
+            const area = document.getElementById('printable-form-area');
+            area.innerHTML = `
+                <div style="direction:rtl;font-family:Cairo,sans-serif;">
+                    <div style="text-align:center;border-bottom:2px solid #0b5d3b;padding-bottom:8px;margin-bottom:12px;">
+                        <p style="margin:0;font-size:13px;font-weight:bold;">${escapeHtml(cfg.sub.split('—')[0].trim())}</p>
+                        <h2 style="margin:4px 0;font-size:18px;color:#0b5d3b;">${escapeHtml(form.no)} — ${escapeHtml(form.title)}</h2>
+                    </div>
+                    <table border="1" cellspacing="0" cellpadding="5" style="width:100%;border-collapse:collapse;font-size:13px;">
+                        <thead style="background:#0b5d3b;color:#fff;">
+                            <tr>${cols.map(c => `<th>${escapeHtml(c.label)}</th>`).join('')}</tr>
+                        </thead>
+                        <tbody>
+                            ${form.rows.map(r => `<tr>${cols.map(c => `<td>${escapeHtml(r[c.k] || '')}</td>`).join('')}</tr>`).join('')}
+                        </tbody>
+                    </table>
+                    ${form.footerNotes ? `<p style="margin-top:12px;font-size:13.5px;font-weight:bold;color:#1f2937;">ملاحظات / التواقيع: ${escapeHtml(form.footerNotes)}</p>` : ''}
+                </div>
+            `;
+            area.style.zoom = String(formPrintScale || 1.15);
+            triggerPrint('printing-form');
+        }
+
+        function openActivityLogModal() {
+            if (!subscriptionActive) return;
+            const body = document.getElementById('act-log-body');
+            body.innerHTML = `
+                <table class="w-full text-sm border-collapse border border-gray-300">
+                    <thead class="bg-[#0f3d5e] text-white">
+                        <tr>
+                            <th class="border p-2 w-12 text-center">ت</th>
+                            <th class="border p-2 text-right">نوع النشاط</th>
+                            <th class="border p-2 w-32 text-center">العدد الكلي</th>
+                        </tr>
+                    </thead>
+                    <tbody id="act-log-tbody">
+                        ${activityLogData.items.map((it, i) => `
+                            <tr>
+                                <td class="border p-2 text-center font-bold">${escapeHtml(it.seq)}</td>
+                                <td class="border p-2 font-semibold">${escapeHtml(it.activity)}</td>
+                                <td class="border p-1">
+                                    <input type="text" data-idx="${i}" value="${escapeHtml(it.total)}" class="w-full px-2 py-1 border rounded text-center font-bold">
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            document.getElementById('activity-log-modal').classList.remove('hidden');
+        }
+
+        function saveActivityLog() {
+            const inputs = [...document.querySelectorAll('#act-log-tbody input')];
+            inputs.forEach(inp => {
+                const i = Number(inp.dataset.idx);
+                if (activityLogData.items[i]) activityLogData.items[i].total = inp.value.trim();
+            });
+            safeStorageSet(STORAGE_ACTIVITY_LOG, JSON.stringify(activityLogData));
+            alert('تم حفظ استمارة توثيق النشاط.');
+        }
+
+        function printActivityLog() {
+            const area = document.getElementById('printable-form-area');
+            area.innerHTML = `
+                <div style="direction:rtl;font-family:Cairo,sans-serif;">
+                    <h2 style="text-align:center;color:#0b5d3b;margin-bottom:4px;">${escapeHtml(activityLogData.title)}</h2>
+                    <p style="text-align:center;font-size:13px;color:#374151;margin-bottom:12px;">للفترة ${escapeHtml(activityLogData.period)}</p>
+                    <table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:13.5px;">
+                        <thead style="background:#0b5d3b;color:#fff;">
+                            <tr><th>ت</th><th>نوع النشاط</th><th>العدد الكلي</th></tr>
+                        </thead>
+                        <tbody>
+                            ${activityLogData.items.map(it => `
+                                <tr>
+                                    <td style="text-align:center;">${escapeHtml(it.seq)}</td>
+                                    <td>${escapeHtml(it.activity)}</td>
+                                    <td style="text-align:center;font-weight:bold;">${escapeHtml(it.total)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            triggerPrint('printing-form');
+        }
+
+
+        const CUSTOM_INV_TYPES_KEY = 'wasit_custom_inv_types_v1';
+        let customInvTypes = parseJsonSafe(CUSTOM_INV_TYPES_KEY, []);
+        let inlineFormsVisible = true;
+        let activeInlineFormId = 'form_1';
+
+        function getAllInvTypes() {
+            return [...INV_TYPES, ...customInvTypes];
+        }
+
+        function openAddCustomTypeModal() {
+            if (!subscriptionActive) return;
+            document.getElementById('custom-type-label').value = '';
+            document.getElementById('custom-type-modal').classList.remove('hidden');
+        }
+
+        function saveCustomExtType(e) {
+            e.preventDefault();
+            const label = document.getElementById('custom-type-label').value.trim();
+            if (!label) return;
+            const color = document.getElementById('custom-type-color').value || 'emerald';
+            const key = 'custom_' + Date.now();
+            customInvTypes.push({ key, label, short: label, color, icon: 'fa-fire-extinguisher', isCustom: true });
+            safeStorageSet(CUSTOM_INV_TYPES_KEY, JSON.stringify(customInvTypes));
+            closeModal('custom-type-modal');
+            renderInventoryBoard();
+        }
+
+        function toggleInlineFormsEditor() {
+            inlineFormsVisible = !inlineFormsVisible;
+            const ws = document.getElementById('inline-forms-workspace');
+            if (!ws) return;
+            ws.classList.toggle('hidden', !inlineFormsVisible);
+            if (inlineFormsVisible) renderInlineFormsWorkspace();
+        }
+
+        function renderInlineFormsWorkspace() {
+            const ws = document.getElementById('inline-forms-workspace');
+            if (!ws || !inlineFormsVisible) return;
+            const form = officialForms.find(f => f.id === activeInlineFormId) || officialForms[0];
+            if (!form) return;
+            activeInlineFormId = form.id;
+            const cols = getFormColumns(form.id);
+
+            ws.innerHTML = `
+                <div class="bg-white rounded-xl border border-oil-green/30 shadow-sm overflow-hidden">
+                    <div class="bg-emerald-950 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            ${officialForms.map(f => `
+                                <button type="button" onclick="selectInlineForm('${escapeHtml(f.id)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-black transition ${f.id === form.id ? 'bg-oil-gold text-white' : 'bg-white/10 text-green-100 hover:bg-white/20'}">
+                                    ${escapeHtml(f.no)}
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="addInlineFormRow('${escapeHtml(form.id)}')" class="px-2.5 py-1 rounded-lg bg-oil-gold hover:bg-oil-goldHover text-white text-[11px] font-black">
+                                <i class="fa-solid fa-plus ml-1"></i>صف جديد
+                            </button>
+                            <button type="button" onclick="saveInlineForm('${escapeHtml(form.id)}')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black">
+                                <i class="fa-solid fa-floppy-disk ml-1"></i>حفظ التعديلات
+                            </button>
+                            <button type="button" onclick="openOfficialFormModal('${escapeHtml(form.id)}', true)" class="px-2.5 py-1 rounded-lg bg-white text-oil-dark text-[11px] font-black">
+                                <i class="fa-solid fa-print ml-1"></i>طباعة
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-3 space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                            <div>
+                                <label class="block font-bold text-gray-600 mb-0.5">عنوان الاستمارة</label>
+                                <input id="inline-form-title" type="text" value="${escapeHtml(form.title || '')}" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg font-bold">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-gray-600 mb-0.5">الفترة / السنة</label>
+                                <input id="inline-form-period" type="text" value="${escapeHtml(form.period || '')}" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg font-mono">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-gray-600 mb-0.5">ملاحظات / التواقيع</label>
+                                <input id="inline-form-notes" type="text" value="${escapeHtml(form.footerNotes || '')}" placeholder="أدخل الملاحظات أو التواقيع..." class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg">
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto max-h-[380px] border border-gray-200 rounded-lg">
+                            <table class="w-full text-sm border-collapse">
+                                <thead class="bg-oil-green text-white sticky top-0 z-10">
+                                    <tr>
+                                        ${cols.map(c => `<th class="px-2 py-2 border border-emerald-900/20 text-right whitespace-nowrap">${escapeHtml(c.label)}</th>`).join('')}
+                                        <th class="px-2 py-2 border border-emerald-900/20 text-center w-10">حذف</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inline-form-tbody">
+                                    ${form.rows.map((r, rIdx) => `
+                                        <tr class="hover:bg-emerald-50/40">
+                                            ${cols.map(c => `
+                                                <td class="border border-gray-200 p-1">
+                                                    <input type="text" data-k="${escapeHtml(c.k)}" value="${escapeHtml(r[c.k] || '')}" class="w-full min-w-[95px] px-2 py-1.5 border border-gray-200 rounded bg-white text-sm font-semibold focus:border-oil-green focus:outline-none">
+                                                </td>
+                                            `).join('')}
+                                            <td class="border border-gray-200 p-1 text-center">
+                                                <button type="button" onclick="removeInlineFormRow('${escapeHtml(form.id)}', ${rIdx})" class="text-red-600 hover:bg-red-50 p-1 rounded"><i class="fa-solid fa-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectInlineForm(id) {
+            activeInlineFormId = id;
+            renderInlineFormsWorkspace();
+        }
+
+        function collectInlineFormRows(form) {
+            const cols = getFormColumns(form.id);
+            const tbody = document.getElementById('inline-form-tbody');
+            if (!tbody) return form.rows;
+            return [...tbody.querySelectorAll('tr')].map((tr, i) => {
+                const rowObj = {};
+                cols.forEach(c => {
+                    const inp = tr.querySelector(`input[data-k="${c.k}"]`);
+                    rowObj[c.k] = inp ? inp.value.trim() : '';
+                });
+                if (!rowObj.seq && cols[0]?.k === 'seq') rowObj.seq = String(i + 1);
+                return rowObj;
+            });
+        }
+
+        function addInlineFormRow(id) {
+            const form = officialForms.find(f => f.id === id);
+            if (!form) return;
+            form.rows = collectInlineFormRows(form);
+            form.rows.push({ seq: String(form.rows.length + 1), location: '' });
+            renderInlineFormsWorkspace();
+        }
+
+        function removeInlineFormRow(id, idx) {
+            const form = officialForms.find(f => f.id === id);
+            if (!form) return;
+            form.rows = collectInlineFormRows(form);
+            form.rows.splice(idx, 1);
+            renderInlineFormsWorkspace();
+        }
+
+        function saveInlineForm(id) {
+            const form = officialForms.find(f => f.id === id);
+            if (!form) return;
+            const t = document.getElementById('inline-form-title')?.value.trim();
+            const p = document.getElementById('inline-form-period')?.value.trim();
+            const n = document.getElementById('inline-form-notes')?.value.trim();
+            if (t) form.title = t;
+            if (p !== undefined) form.period = p;
+            if (n !== undefined) form.footerNotes = n;
+            form.rows = collectInlineFormRows(form);
+            safeStorageSet(STORAGE_OFFICIAL_FORMS, JSON.stringify(officialForms));
+            renderOfficialFormsGrid();
+            alert(`تم حفظ تعديلات ${form.no} بنجاح.`);
         }
 
         async function bootApp(forceRetry = false) {
@@ -1674,6 +2849,7 @@
             }
             if (!ok) return;
             loadQRScriptFallback(forceRetry);
+            renderOfficialFormsGrid();
             renderStations();
         }
 
