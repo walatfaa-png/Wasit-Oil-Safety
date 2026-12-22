@@ -76,35 +76,35 @@
         </div>
     </div>
 
-    <header class="bg-gradient-to-l from-[#073f28] via-[#0b5d3b] to-[#0f3d5e] text-white shadow-lg border-b-4 border-oil-gold no-print">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-xl bg-white/10 border border-oil-gold/70 flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-shield-halved text-2xl text-oil-gold"></i>
-                </div>
-                <div>
-                    <h1 id="header-title" class="text-lg sm:text-xl font-extrabold leading-tight">شعبة السلامة والإطفاء</h1>
-                    <p id="header-sub" class="text-xs text-green-100/90">شركة توزيع المنتجات النفطية / فرع واسط — منظومة فحص وصيانة مطافئ الحريق</p>
-                    <p class="text-[11px] text-amber-200 mt-0.5">حالة الاشتراك السنوي: <strong id="sub-expiry-label" class="font-mono">جاري التحقق...</strong></p>
-                </div>
-            </div>
+    <header class="bg-[#0b5d3b] text-white shadow-lg border-b-4 border-oil-gold no-print">
+        <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="openRecordModal()" class="px-3.5 py-2 rounded-xl bg-oil-gold hover:bg-oil-goldHover text-white text-xs font-bold shadow transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-plus"></i><span>إضافة سجل</span>
+                <button type="button" onclick="printOfficialReport('all')" class="py-2 px-3.5 rounded-xl bg-white hover:bg-gray-100 text-oil-dark text-xs font-black shadow transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-print"></i><span>طباعة تقرير رسمي</span>
                 </button>
-                <button type="button" onclick="printOfficialReport('all')" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/20 transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-print"></i><span>تقرير شامل</span>
+                <button type="button" onclick="openRecordModal()" class="py-2 px-3.5 rounded-xl bg-oil-gold hover:bg-oil-goldHover text-white text-xs font-black shadow transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus"></i><span>إضافة محطة / مطفأة</span>
                 </button>
-                <button type="button" onclick="exportBackupJSON()" class="px-3 py-2 rounded-xl bg-emerald-900/70 hover:bg-emerald-900 text-white text-xs font-bold border border-emerald-400/30 transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-download"></i><span>تصدير JSON</span>
-                </button>
-                <label class="px-3 py-2 rounded-xl bg-emerald-900/70 hover:bg-emerald-900 text-white text-xs font-bold border border-emerald-400/30 transition flex items-center gap-1.5 cursor-pointer">
-                    <i class="fa-solid fa-upload"></i><span>استيراد</span>
+                <label class="py-2 px-3 rounded-xl bg-emerald-900/70 hover:bg-emerald-900 text-white text-xs font-extrabold border border-emerald-400/30 transition flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-upload"></i><span>استعادة</span>
                     <input type="file" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden">
                 </label>
-                <button type="button" onclick="openBrandPinModal()" class="px-3 py-2 rounded-xl bg-slate-900/50 hover:bg-slate-900/80 text-amber-200 text-xs font-bold border border-amber-300/30 transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-gear"></i><span>إعدادات الجهة</span>
+                <button type="button" onclick="exportBackupJSON()" class="py-2 px-3 rounded-xl bg-emerald-900/70 hover:bg-emerald-900 text-white text-xs font-extrabold border border-emerald-400/30 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-download"></i><span>نسخة</span>
                 </button>
+                <button type="button" onclick="openBrandPinModal()" class="py-2 px-3 rounded-xl bg-emerald-900/70 hover:bg-emerald-900 text-amber-200 text-xs font-extrabold border border-amber-400/40 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-lock"></i><span>الشعار</span>
+                </button>
+            </div>
+            <div class="flex items-center gap-3 text-right">
+                <div>
+                    <h1 id="header-title" class="text-lg sm:text-xl font-black leading-tight">شعبة السلامة والإطفاء</h1>
+                    <p id="header-sub" class="text-[11px] sm:text-xs text-green-100/95">شركة توزيع المنتجات النفطية / فرع واسط — منظومة فحص وصيانة مطافئ الحريق</p>
+                    <p class="text-[10px] text-amber-200">حالة الاشتراك السنوي: <strong id="sub-expiry-label" class="font-mono">جاري التحقق...</strong></p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-emerald-950/60 border border-oil-gold/70 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-fire-extinguisher text-xl text-oil-gold"></i>
+                </div>
             </div>
         </div>
     </header>
@@ -115,62 +115,125 @@
             <button type="button" onclick="clearScannedStationFilter()" class="text-xs font-bold text-red-700 underline">إلغاء الفلتر</button>
         </div>
 
-        <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
-                <p class="text-xs text-gray-500 font-bold">إجمالي المطافئ</p>
-                <p id="kpi-total-ext" class="text-2xl font-black text-oil-green mt-1">0</p>
-            </div>
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
-                <p class="text-xs text-gray-500 font-bold">عدد المحطات</p>
-                <p id="kpi-stations" class="text-2xl font-black text-slate-800 mt-1">0</p>
-            </div>
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-200">
-                <p class="text-xs text-emerald-700 font-bold">صالحة ومفحوصة</p>
-                <p id="kpi-valid" class="text-2xl font-black text-emerald-700 mt-1">0</p>
-            </div>
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
-                <p class="text-xs text-gray-500 font-bold">نسبة الجاهزية</p>
-                <p id="kpi-readiness" class="text-2xl font-black text-oil-dark mt-1">0%</p>
-            </div>
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-200">
-                <p class="text-xs text-amber-800 font-bold">اقترب موعد الفحص</p>
-                <p id="kpi-due" class="text-2xl font-black text-amber-700 mt-1">0</p>
-            </div>
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-red-200">
-                <p class="text-xs text-red-700 font-bold">متأخرة / صيانة</p>
-                <p id="kpi-overdue" class="text-2xl font-black text-red-700 mt-1">0</p>
+        <section class="bg-white rounded-2xl shadow-sm border-2 border-oil-green/30 overflow-hidden">
+            <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-x-reverse divide-gray-200">
+                <div class="p-4 flex items-center justify-between gap-2">
+                    <div class="w-10 h-10 rounded-xl bg-red-50 text-red-700 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs font-bold text-red-700">متأخرة / تحتاج صيانة</p>
+                        <p id="kpi-overdue" class="text-3xl font-black text-red-700 leading-tight mt-0.5">0</p>
+                        <p class="text-[11px] text-red-600 font-bold">تتطلب إجراءً فورياً</p>
+                    </div>
+                </div>
+                <div class="p-4 flex items-center justify-between gap-2">
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-clock text-lg"></i>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs font-bold text-amber-800">اقترب موعد الفحص</p>
+                        <p id="kpi-due" class="text-3xl font-black text-amber-600 leading-tight mt-0.5">0</p>
+                        <p class="text-[11px] text-gray-500 font-bold">خلال أقل من 15 يوماً</p>
+                    </div>
+                </div>
+                <div class="p-4 flex items-center justify-between gap-2">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-circle-check text-lg"></i>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs font-bold text-emerald-700">صالحة ومفحوصة</p>
+                        <p id="kpi-valid" class="text-3xl font-black text-emerald-700 leading-tight mt-0.5">0</p>
+                        <p class="text-[11px] text-emerald-700 font-bold">الجاهزية: <span id="kpi-readiness">0%</span></p>
+                    </div>
+                </div>
+                <div class="p-4 flex items-center justify-between gap-2">
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-fire-extinguisher text-lg"></i>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs font-bold text-gray-500">إجمالي المطافئ</p>
+                        <p id="kpi-total-ext" class="text-3xl font-black text-amber-600 leading-tight mt-0.5">0</p>
+                        <p class="text-[11px] text-gray-500 font-bold">في <span id="kpi-stations">0</span> محطة</p>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <section class="grid grid-cols-1 md:grid-cols-4 gap-3">
-            <button type="button" onclick="openSectionModal('gov')" class="bg-white hover:bg-oil-light/40 border border-gray-200 rounded-2xl p-4 text-right shadow-sm transition flex items-center justify-between">
-                <div>
-                    <p class="text-xs text-gray-500 font-bold">قسم المواقع</p>
-                    <p class="text-base font-extrabold text-gray-900">المحطات الحكومية</p>
+        <section class="space-y-3">
+            <div class="w-full rounded-2xl p-4 shadow-md bg-gradient-to-l from-[#073f28] via-[#0b5d3b] to-[#0f3d5e] text-white border-r-4 border-oil-gold flex flex-wrap items-center justify-between gap-3">
+                <button type="button" onclick="openFoamModal()" class="py-2 px-4 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-black transition shrink-0">
+                    فتح وإدارة المنظومة ←
+                </button>
+                <div class="flex items-center gap-3 text-right">
+                    <div class="space-y-0.5">
+                        <div class="flex items-center justify-end gap-2 flex-wrap">
+                            <span class="px-2.5 py-0.5 rounded-full bg-oil-gold text-white text-[11px] font-extrabold">قسم مستقل</span>
+                            <h2 class="text-base sm:text-lg font-black">منظومة الإطفاء الرغوية</h2>
+                        </div>
+                        <p class="text-xs text-green-100/95">فصل كامل بين المحطات الحكومية (<span id="foam-gov-count">0</span>) والمحطات المشيدة (<span id="foam-const-count">0</span>) — إجمالي: <strong id="foam-total-count">0</strong> منظومات</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-fire-flame-curved text-xl text-oil-gold"></i>
+                    </div>
                 </div>
-                <span id="sec-gov-count" class="px-3 py-1 rounded-full bg-oil-light text-oil-green font-black text-sm">0</span>
-            </button>
-            <button type="button" onclick="openSectionModal('constructed')" class="bg-white hover:bg-oil-light/40 border border-gray-200 rounded-2xl p-4 text-right shadow-sm transition flex items-center justify-between">
-                <div>
-                    <p class="text-xs text-gray-500 font-bold">قسم المواقع</p>
-                    <p class="text-base font-extrabold text-gray-900">المحطات المشيدة</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="bg-gradient-to-l from-[#073f28] to-[#0f3d5e] text-white rounded-2xl p-4 shadow-sm border-r-4 border-oil-gold flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-gas-pump text-amber-300"></i>
+                        </div>
+                        <div class="text-right">
+                            <div class="flex items-center justify-end gap-1.5 flex-wrap">
+                                <span class="px-2 py-0.5 rounded-full bg-oil-gold text-white text-[10px] font-extrabold">قسم مستقل</span>
+                                <span class="text-sm sm:text-base font-black">ساحات الغاز</span>
+                            </div>
+                            <p class="text-[11px] text-green-100/90 mt-0.5">المحفوظة: <strong id="sec-gas-count">0</strong> ساحة</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="openSectionModal('gas')" class="w-full py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-extrabold transition">
+                        فتح وإدارة ساحات الغاز ←
+                    </button>
                 </div>
-                <span id="sec-constructed-count" class="px-3 py-1 rounded-full bg-oil-light text-oil-green font-black text-sm">0</span>
-            </button>
-            <button type="button" onclick="openSectionModal('gas')" class="bg-white hover:bg-oil-light/40 border border-gray-200 rounded-2xl p-4 text-right shadow-sm transition flex items-center justify-between">
-                <div>
-                    <p class="text-xs text-gray-500 font-bold">قسم المواقع</p>
-                    <p class="text-base font-extrabold text-gray-900">ساحات الغاز</p>
+
+                <div class="bg-gradient-to-l from-[#073f28] to-[#0f3d5e] text-white rounded-2xl p-4 shadow-sm border-r-4 border-oil-gold flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-industry text-amber-300"></i>
+                        </div>
+                        <div class="text-right">
+                            <div class="flex items-center justify-end gap-1.5 flex-wrap">
+                                <span class="px-2 py-0.5 rounded-full bg-oil-gold text-white text-[10px] font-extrabold">قسم مستقل</span>
+                                <span class="text-sm sm:text-base font-black">المحطات المشيدة</span>
+                            </div>
+                            <p class="text-[11px] text-green-100/90 mt-0.5">المحفوظة: <strong id="sec-constructed-count">0</strong> محطة</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="openSectionModal('constructed')" class="w-full py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-extrabold transition">
+                        فتح وإدارة المحطات المشيدة ←
+                    </button>
                 </div>
-                <span id="sec-gas-count" class="px-3 py-1 rounded-full bg-oil-light text-oil-green font-black text-sm">0</span>
-            </button>
-            <button type="button" onclick="openFoamModal()" class="bg-[#0f3d5e] hover:bg-oil-dark text-white rounded-2xl p-4 text-right shadow-sm transition flex items-center justify-between">
-                <div>
-                    <p class="text-xs text-sky-200 font-bold">منظومات الإطفاء الرغوية</p>
-                    <p class="text-base font-extrabold">إدارة الرغوة (<span id="foam-total-count">0</span>)</p>
+
+                <div class="bg-gradient-to-l from-[#073f28] to-[#0f3d5e] text-white rounded-2xl p-4 shadow-sm border-r-4 border-oil-gold flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-building-shield text-amber-300"></i>
+                        </div>
+                        <div class="text-right">
+                            <div class="flex items-center justify-end gap-1.5 flex-wrap">
+                                <span class="px-2 py-0.5 rounded-full bg-oil-gold text-white text-[10px] font-extrabold">قسم مستقل</span>
+                                <span class="text-sm sm:text-base font-black">المحطات الحكومية</span>
+                            </div>
+                            <p class="text-[11px] text-green-100/90 mt-0.5">المحفوظة: <strong id="sec-gov-count">0</strong> محطة</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="openSectionModal('gov')" class="w-full py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-extrabold transition">
+                        فتح وإدارة المحطات الحكومية ←
+                    </button>
                 </div>
-                <i class="fa-solid fa-fire-flame-curved text-2xl text-oil-gold"></i>
-            </button>
+            </div>
         </section>
 
         <section class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-3">
